@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Harsh Investment & Finance Foundation — Partner & Admin Portal</title>
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f1f5f9; }
+    .tab-active { background-color: #0f172a; color: #ffffff; }
+    .tab-inactive { background-color: #e2e8f0; color: #475569; }
+    .badge-Pending { background: #fef3c7; color: #92400e; }
+    .badge-Approved { background: #dbeafe; color: #1e40af; }
+    .badge-Issued { background: #dcfce7; color: #166534; }
+    .badge-Rejected { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-10">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white px-4 py-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-base font-bold tracking-tight leading-tight">Harsh Investment & Finance</h1>
+        <p class="text-[11px] text-amber-400 font-medium">Partner Lead & Commission App • Muzaffarpur</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="adminSettingsBtn" onclick="openSettingsModal()" class="hidden bg-slate-800 hover:bg-slate-700 p-2 rounded-lg text-slate-300 text-xs">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+        <button id="logoutBtn" onclick="logout()" class="hidden bg-red-600/90 hover:bg-red-600 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4">
+
+    <!-- Connection Status -->
+    <div id="dbStatusBar" class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <span>Cloud database se connect ho raha hai...</span>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <section id="loginSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="grid grid-cols-2 gap-2 mb-5">
+        <button id="tabPartner" onclick="switchLoginTab('partner')" class="tab-active py-2.5 rounded-xl text-xs font-bold transition">
+          <i class="fa-solid fa-user-tie mr-1"></i> Partner / Staff
+        </button>
+        <button id="tabAdmin" onclick="switchLoginTab('admin')" class="tab-inactive py-2.5 rounded-xl text-xs font-bold transition">
+          <i class="fa-solid fa-shield-halved mr-1"></i> Admin Login
+        </button>
+      </div>
+
+      <!-- Partner Login Form -->
+      <form id="partnerLoginForm" onsubmit="loginPartner(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Aapka Poora Naam (Partner / Staff)</label>
+          <input type="text" id="partnerNameInput" required placeholder="Jaise: Rahul Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">10-Digit Mobile / UPI Number</label>
+          <input type="tel" id="partnerPhoneInput" required pattern="[0-9]{10}" maxlength="10" placeholder="98XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" />
+        </div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm shadow">
+          Partner Dashboard Kholein <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="adminLoginForm" onsubmit="loginAdmin(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Secret PIN</label>
+          <input type="password" id="adminPinInput" required maxlength="6" placeholder="Default PIN: 2504" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:border-slate-900" />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow">
+          Admin Panel Kholein <i class="fa-solid fa-lock-open ml-1"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- PARTNER DASHBOARD -->
+    <section id="partnerSection" class="hidden space-y-4">
+      <!-- Partner Info & Earnings Card -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-[11px] text-slate-400">Welcome Partner,</p>
+            <h2 id="displayPartnerName" class="text-lg font-bold"></h2>
+            <p id="displayPartnerPhone" class="text-xs text-slate-300"></p>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full">ACTIVE PARTNER</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-700 text-center">
+          <div>
+            <p class="text-[10px] text-slate-400">Total Leads</p>
+            <p id="pTotalLeads" class="text-base font-bold">0</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">Issued / Done</p>
+            <p id="pIssuedLeads" class="text-base font-bold text-emerald-400">0</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">Total Commission</p>
+            <p id="pTotalComm" class="text-base font-bold text-amber-400">₹0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit New Lead Form -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle text-emerald-600"></i> Nayi Lead Submit Karein
+        </h3>
+
+        <form id="leadForm" onsubmit="submitLead(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Service Category Chunein</label>
+            <select id="leadCategory" onchange="toggleCategoryFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium">
+              <option value="Motor Insurance">Motor Insurance (Bike / Car / Auto)</option>
+              <option value="Personal Loan (WeRize)">Personal Loan (WeRize Salaried)</option>
+              <option value="Health / Life Insurance">Health / Life Insurance</option>
+              <option value="Demat / Digital Service">Demat / Udyam / Digital Service</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Naam</label>
+              <input type="text" id="custName" required placeholder="Customer Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Mobile</label>
+              <input type="tel" id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit No." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <!-- Dynamic Field: Insurance -->
+          <div id="insuranceFields" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Gaadi Number / Policy Type</label>
+              <input type="text" id="vehicleNo" placeholder="Jaise: BR06AB1234 (Bike 3rd Party)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white uppercase" />
+            </div>
+          </div>
+
+          <!-- Dynamic Field: Personal Loan -->
+          <div id="loanFields" class="hidden space-y-2 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Company Type</label>
+                <select id="companyType" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="Pvt Ltd Company">Pvt Ltd Company</option>
+                  <option value="Government / PSU">Government / PSU</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Salary (₹)</label>
+                <input type="number" id="monthlySalary" placeholder="Min 12000" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Loan Amount Chahiye (₹)</label>
+              <input type="number" id="loanAmount" placeholder="50000 se 500000" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Remark (Optional)</label>
+            <input type="text" id="leadNotes" placeholder="RC photo WhatsApp par bhej rahe hain..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <button type="submit" id="submitLeadBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Lead Submit Karein
+          </button>
+        </form>
+      </div>
+
+      <!-- Partner Leads History -->
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 mb-2">Meri Bheji Hui Leads</h3>
+        <div id="partnerLeadsList" class="space-y-2.5">
+          <p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border border-slate-200">Abhi tak koi lead submit nahi ki gayi hai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="adminSection" class="hidden space-y-4">
+      <div class="bg-slate-900 text-white rounded-2xl p-4 shadow">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h2 class="text-base font-bold">Admin Control Panel</h2>
+            <p class="text-[11px] text-amber-400">Harsh Investment & Finance Foundation</p>
+          </div>
+          <span class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-full">ADMIN</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-700 text-center">
+          <div>
+            <p class="text-[10px] text-slate-400">Total Leads</p>
+            <p id="aTotalLeads" class="text-base font-bold">0</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">Pending</p>
+            <p id="aPendingLeads" class="text-base font-bold text-amber-400">0</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400">Partner Payout</p>
+            <p id="aTotalPayout" class="text-base font-bold text-emerald-400">₹0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
+        <button onclick="filterAdminLeads('ALL')" class="admin-filter bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">All</button>
+        <button onclick="filterAdminLeads('Pending')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Pending</button>
+        <button onclick="filterAdminLeads('Approved')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Approved</button>
+        <button onclick="filterAdminLeads('Issued')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Issued</button>
+      </div>
+
+      <!-- All Leads List for Admin -->
+      <div id="adminLeadsList" class="space-y-3">
+        <p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border">Leads load ho rahi hain...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Admin Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold">Admin Settings</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Aapka WhatsApp Number (91 ke saath)</label>
+        <input type="tel" id="settingWhatsapp" placeholder="917256091089" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <p class="text-[10px] text-slate-500 mt-1">Partners "Send Docs on WhatsApp" dabayenge toh isi number par message aayega.</p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Naya Admin PIN</label>
+        <input type="text" id="settingPin" maxlength="6" placeholder="2504" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <button onclick="saveAdminSettings()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // Your Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCmisT_0l2pfrZDMQe5bm7NQNOx-3aUGA0",
+      authDomain: "harsh-finance-app.firebaseapp.com",
+      projectId: "harsh-finance-app",
+      storageBucket: "harsh-finance-app.firebasestorage.app",
+      messagingSenderId: "962281251901",
+      appId: "1:962281251901:web:eaf2bbfaa376789c5e7654",
+      measurementId: "G-B690G2F2H4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allLeads = [];
+    let currentFilter = 'ALL';
+
+    // Default Admin Settings
+    if (!localStorage.getItem('harsh_admin_pin')) localStorage.setItem('harsh_admin_pin', '2504');
+    if (!localStorage.getItem('harsh_admin_wa')) localStorage.setItem('harsh_admin_wa', '917256091089');
+
+    // Anonymous Auth + Realtime Listener
+    signInAnonymously(auth).catch(err => {
+      document.getElementById('dbStatusBar').className = 'mb-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs';
+      document.getElementById('dbStatusBar').innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Firebase Authentication mein Anonymous login ON karein.';
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('dbStatusBar').className = 'mb-3 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2';
+        document.getElementById('dbStatusBar').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> <span>Live Cloud Connected</span>';
+        listenToLeads();
+      }
+    });
+
+    function listenToLeads() {
+      const q = query(collection(db, "leads"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allLeads = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPartnerLeads();
+        renderAdminLeads();
+      });
+    }
+
+    // Expose functions to window
+    window.switchLoginTab = (tab) => {
+      if (tab === 'partner') {
+        document.getElementById('tabPartner').className = 'tab-active py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('tabAdmin').className = 'tab-inactive py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('partnerLoginForm').classList.remove('hidden');
+        document.getElementById('adminLoginForm').classList.add('hidden');
+      } else {
+        document.getElementById('tabAdmin').className = 'tab-active py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('tabPartner').className = 'tab-inactive py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('adminLoginForm').classList.remove('hidden');
+        document.getElementById('partnerLoginForm').classList.add('hidden');
+      }
+    };
+
+    window.loginPartner = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('partnerNameInput').value.trim();
+      const phone = document.getElementById('partnerPhoneInput').value.trim();
+      localStorage.setItem('harsh_role', 'partner');
+      localStorage.setItem('harsh_partner_name', name);
+      localStorage.setItem('harsh_partner_phone', phone);
+      checkSession();
+    };
+
+    window.loginAdmin = (e) => {
+      e.preventDefault();
+      const enteredPin = document.getElementById('adminPinInput').value.trim();
+      const savedPin = localStorage.getItem('harsh_admin_pin') || '2504';
+      if (enteredPin === savedPin) {
+        localStorage.setItem('harsh_role', 'admin');
+        checkSession();
+      } else {
+        alert('Galat Admin PIN! Dobara koshish karein.');
+      }
+    };
+
+    window.logout = () => {
+      localStorage.removeItem('harsh_role');
+      checkSession();
+    };
+
+    function checkSession() {
+      const role = localStorage.getItem('harsh_role');
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('partnerSection').classList.add('hidden');
+      document.getElementById('adminSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('adminSettingsBtn').classList.add('hidden');
+
+      if (role === 'partner') {
+        document.getElementById('partnerSection').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('displayPartnerName').innerText = localStorage.getItem('harsh_partner_name');
+        document.getElementById('displayPartnerPhone').innerText = '+91 ' + localStorage.getItem('harsh_partner_phone');
+        renderPartnerLeads();
+      } else if (role === 'admin') {
+        document.getElementById('adminSection').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('adminSettingsBtn').classList.remove('hidden');
+        renderAdminLeads();
+      } else {
+        document.getElementById('loginSection').classList.remove('hidden');
+      }
+    }
+
+    window.toggleCategoryFields = () => {
+      const cat = document.getElementById('leadCategory').value;
+      if (cat.includes('Loan')) {
+        document.getElementById('loanFields').classList.remove('hidden');
+        document.getElementById('insuranceFields').classList.add('hidden');
+      } else {
+        document.getElementById('loanFields').classList.add('hidden');
+        document.getElementById('insuranceFields').classList.remove('hidden');
+      }
+    };
+
+    window.submitLead = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitLeadBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Submitting...';
+
+      const category = document.getElementById('leadCategory').value;
+      const custName = document.getElementById('custName').value.trim();
+      const custPhone = document.getElementById('custPhone').value.trim();
+      const vehicleNo = document.getElementById('vehicleNo').value.trim();
+      const companyType = document.getElementById('companyType').value;
+      const monthlySalary = document.getElementById('monthlySalary').value;
+      const loanAmount = document.getElementById('loanAmount').value;
+      const notes = document.getElementById('leadNotes').value.trim();
+
+      const partnerName = localStorage.getItem('harsh_partner_name');
+      const partnerPhone = localStorage.getItem('harsh_partner_phone');
+
+      const detailSummary = category.includes('Loan')
+        ? `${companyType} | Salary: ₹${monthlySalary || 'N/A'} | Loan: ₹${loanAmount || 'N/A'}`
+        : `${vehicleNo || 'Details on WhatsApp'}`;
+
+      try {
+        await addDoc(collection(db, "leads"), {
+          partnerName,
+          partnerPhone,
+          category,
+          custName,
+          custPhone,
+          detailSummary,
+          notes,
+          status: 'Pending',
+          commission: 0,
+          payoutPaid: false,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('leadForm').reset();
+        toggleCategoryFields();
+        alert('Lead submit ho gayi! Ab "Send Docs on WhatsApp" par click karke RC ya Salary Slip bhej dein.');
+      } catch (err) {
+        alert('Error: Firestore Database Test Mode ON hai ya nahi check karein.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Lead Submit Karein';
+      }
+    };
+
+    window.sendDocsWhatsApp = (custName, custPhone, category, detailSummary) => {
+      const adminWa = localStorage.getItem('harsh_admin_wa') || '917256091089';
+      const partnerName = localStorage.getItem('harsh_partner_name');
+      const msg = `*New Lead — Harsh Investment & Finance*\n\n*Partner:* ${partnerName}\n*Service:* ${category}\n*Customer:* ${custName} (${custPhone})\n*Details:* ${detailSummary}\n\nMain is customer ke documents (RC / Aadhaar / PAN / Salary Slip) bhej raha hoon:`;
+      window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    function renderPartnerLeads() {
+      const myPhone = localStorage.getItem('harsh_partner_phone');
+      if (!myPhone) return;
+      const myLeads = allLeads.filter(l => l.partnerPhone === myPhone);
+
+      document.getElementById('pTotalLeads').innerText = myLeads.length;
+      document.getElementById('pIssuedLeads').innerText = myLeads.filter(l => l.status === 'Issued').length;
+      const totalComm = myLeads.reduce((sum, l) => sum + (Number(l.commission) || 0), 0);
+      document.getElementById('pTotalComm').innerText = '₹' + totalComm;
+
+      const listEl = document.getElementById('partnerLeadsList');
+      if (myLeads.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border border-slate-200">Abhi tak koi lead submit nahi ki gayi hai.</p>';
+        return;
+      }
+
+      listEl.innerHTML = myLeads.map(l => `
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${l.category}</span>
+              <h4 class="text-sm font-bold text-slate-900">${l.custName} <span class="text-xs font-normal text-slate-500">(${l.custPhone})</span></h4>
+            </div>
+            <span class="badge-${l.status} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${l.status}</span>
+          </div>
+          <p class="text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg">${l.detailSummary}</p>
+          <div class="flex items-center justify-between pt-1">
+            <div class="text-xs font-bold text-emerald-700">
+              Commission: ₹${l.commission || 0} ${l.payoutPaid ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">PAID</span>' : ''}
+            </div>
+            <button onclick="sendDocsWhatsApp('${l.custName.replace(/'/g, "")}', '${l.custPhone}', '${l.category}', '${(l.detailSummary || '').replace(/'/g, "")}')" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i class="fa-brands fa-whatsapp"></i> Send Docs
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.filterAdminLeads = (status) => {
+      currentFilter = status;
+      document.querySelectorAll('.admin-filter').forEach(b => {
+        b.className = b.innerText.toUpperCase() === status.toUpperCase()
+          ? 'admin-filter bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold'
+          : 'admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold';
+      });
+      renderAdminLeads();
+    };
+
+    function renderAdminLeads() {
+      document.getElementById('aTotalLeads').innerText = allLeads.length;
+      document.getElementById('aPendingLeads').innerText = allLeads.filter(l => l.status === 'Pending').length;
+      const totalPayout = allLeads.reduce((sum, l) => sum + (Number(l.commission) || 0), 0);
+      document.getElementById('aTotalPayout').innerText = '₹' + totalPayout;
+
+      const filtered = currentFilter === 'ALL' ? allLeads : allLeads.filter(l => l.status === currentFilter);
+      const listEl = document.getElementById('adminLeadsList');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border">Is filter mein koi lead nahi hai.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(l => `
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${l.category}</span>
+              <h4 class="text-sm font-bold text-slate-900 mt-1">${l.custName} • <a href="tel:${l.custPhone}" class="text-blue-600 underline">${l.custPhone}</a></h4>
+              <p class="text-[11px] text-slate-500">By Partner: <b>${l.partnerName}</b> (${l.partnerPhone})</p>
+            </div>
+            <span class="badge-${l.status} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${l.status}</span>
+          </div>
+
+          <p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100">${l.detailSummary} ${l.notes ? '— ' + l.notes : ''}</p>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Status Update</label>
+              <select id="status-${l.id}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+                <option value="Pending" ${l.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Approved" ${l.status === 'Approved' ? 'selected' : ''}>Approved</option>
+                <option value="Issued" ${l.status === 'Issued' ? 'selected' : ''}>Issued / Disbursed</option>
+                <option value="Rejected" ${l.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Partner Commission (₹)</label>
+              <input type="number" id="comm-${l.id}" value="${l.commission || 0}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <input type="checkbox" id="paid-${l.id}" ${l.payoutPaid ? 'checked' : ''} class="rounded" /> UPI Payout Done
+            </label>
+            <div class="flex gap-2">
+              <a href="https://wa.me/91${l.partnerPhone}?text=${encodeURIComponent('Hi ' + l.partnerName + ', aapki lead (' + l.custName + ') ka status ab ' + l.status + ' hai.')}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <button onclick="updateLeadAdmin('${l.id}')" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                Save Update
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.updateLeadAdmin = async (id) => {
+      const status = document.getElementById(`status-${id}`).value;
+      const commission = Number(document.getElementById(`comm-${id}`).value) || 0;
+      const payoutPaid = document.getElementById(`paid-${id}`).checked;
+
+      try {
+        await updateDoc(doc(db, "leads", id), { status, commission, payoutPaid });
+        alert('Lead update ho gayi!');
+      } catch (err) {
+        alert('Update error: ' + err.message);
+      }
+    };
+
+    window.openSettingsModal = () => {
+      document.getElementById('settingWhatsapp').value = localStorage.getItem('harsh_admin_wa') || '917256091089';
+      document.getElementById('settingPin').value = localStorage.getItem('harsh_admin_pin') || '2504';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+
+    window.closeSettingsModal = () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    };
+
+    window.saveAdminSettings = () => {
+      const wa = document.getElementById('settingWhatsapp').value.trim();
+      const pin = document.getElementById('settingPin').value.trim();
+      if (wa) localStorage.setItem('harsh_admin_wa', wa);
+      if (pin) localStorage.setItem('harsh_admin_pin', pin);
+      closeSettingsModal();
+      alert('Settings save ho gayi!');
+    };
+
+    checkSession();
+  </script>
+</body>
+</html>
