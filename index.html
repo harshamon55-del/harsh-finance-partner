@@ -1166,6 +1166,16 @@
                 <button type="button" onclick="setQuickReason('${l.id}', 'Policy / Loan successfully issue ho gaya hai')" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">+ Completed</button>
               </div>
             </div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="text-[10px] font-bold text-emerald-900">
+                  <i class="fa-solid fa-file-shield mr-1"></i>${l.category.includes('Loan') ? 'Upload Sanction Letter (PDF / Image)' : (l.category.includes('Insurance') ? 'Upload Policy Document (PDF / Image)' : 'Upload Service Certificate (PDF / Image)')}
+                </label>
+                ${l.issuedPolicyUrl ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Uploaded ✓</span>' : ''}
+              </div>
+              <input type="file" id="policy-file-${l.id}" accept="image/*,.pdf" class="w-full text-[10px] text-slate-700 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-emerald-700 file:text-white" />
+            </div>
+
             <div class="flex items-center justify-between pt-1">
               <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700"><input type="checkbox" id="paid-${l.id}" ${l.payoutPaid ? 'checked' : ''} class="rounded" /> UPI Payout Settled</label>
               <div class="flex gap-2">
@@ -1288,6 +1298,90 @@
             </div>`;
         }).join('');
       }
+    };
+    function fileToDataURLAny(fileInputId) {
+      return new Promise((resolve) => {
+        const input = document.getElementById(fileInputId);
+        if (!input || !input.files || !input.files[0]) return resolve(null);
+        const file = input.files[0];
+        if (file.type === 'application/pdf') {
+          if (file.size > 750 * 1024) {
+            alert('PDF 750KB se bada hai! Chhota PDF chunein ya image upload karein.');
+            return resolve('TOO_LARGE');
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => resolve({ dataUrl: ev.target.result, ext: 'pdf' });
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        } else {
+          compressImageToDataURL(fileInputId, 1300, 0.80).then((url) => {
+            resolve(url ? { dataUrl: url, ext: 'jpg' } : null);
+          });
+        }
+      });
+    }
+
+    window.updateLeadAdmin = async (id) => {
+      const status = document.getElementById(`status-${id}`).value;
+      const commission = Number(document.getElementById(`comm-${id}`).value) || 0;
+      const adminReason = document.getElementById(`reason-${id}`).value.trim();
+      const payoutPaid = document.getElementById(`paid-${id}`).checked;
+      try {
+        const policyFile = await fileToDataURLAny(`policy-file-${id}`);
+        if (policyFile === 'TOO_LARGE') return;
+        const payload = { status, commission, adminReason, payoutPaid };
+        if (policyFile && policyFile.dataUrl) {
+          payload.issuedPolicyUrl = policyFile.dataUrl;
+          payload.issuedPolicyExt = policyFile.ext;
+        }
+        await updateDoc(doc(db, "leads", id), payload);
+        alert(currentLang === 'en' ? 'Updated & Document saved!' : 'File update aur document upload ho gaya!');
+      } catch (err) { alert('Update error: ' + err.message); }
+    };
+
+    const prevRenderPartnerLeads = renderPartnerLeads;
+    renderPartnerLeads = () => {
+      prevRenderPartnerLeads();
+      const myPhone = activeSession.partnerPhone;
+      if (!myPhone) return;
+      const myLeads = allLeads.filter(l => l.partnerPhone === myPhone);
+      const listEl = document.getElementById('partnerLeadsList');
+      if (myLeads.length === 0) return;
+      listEl.innerHTML = myLeads.map(l => {
+        const uploadedCount = l.docs ? Object.keys(l.docs).length : (l.docCount || 0);
+        const cleanCust = l.custName.replace(/[^a-zA-Z0-9]/g, '_');
+        const ext = l.issuedPolicyExt || 'pdf';
+        const isLoan = l.category.includes('Loan');
+        const isIns = l.category.includes('Insurance');
+        const docBtnLabel = isLoan ? 'Download Sanction Letter' : (isIns ? 'Download Policy Document' : 'Download Service Certificate');
+        const fileSuffix = isLoan ? 'Sanction_Letter' : (isIns ? 'Policy_Document' : 'Service_Document');
+
+        const reasonBox = l.adminReason ? `<div class="text-xs px-2.5 py-2 rounded-lg border ${l.status === 'Rejected' ? 'bg-red-50 border-red-200 text-red-800' : (l.status === 'Issued' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900')}"><span class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>Operations Update:</span> ${l.adminReason}</div>` : '';
+        const policyDownloadBanner = l.issuedPolicyUrl
+          ? `<a href="${l.issuedPolicyUrl}" download="${cleanCust}_${fileSuffix}.${ext}" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-arrow-down"></i> ${docBtnLabel} (${ext.toUpperCase()})</a>`
+          : '';
+        return `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${l.category}</span>
+                <h4 class="text-sm font-bold text-slate-900">${l.custName} <span class="text-xs font-normal text-slate-500">(${l.custPhone})</span></h4>
+                ${l.custEmail ? `<p class="text-[11px] text-slate-500">${l.custEmail}</p>` : ''}
+              </div>
+              <span class="badge-${l.status} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${l.status}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg">
+              <span>${l.detailSummary}</span>
+              <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${uploadedCount} Docs</span>
+            </div>
+            ${reasonBox}
+            ${policyDownloadBanner}
+            <div class="flex items-center justify-between pt-1">
+              <div class="text-xs font-bold text-emerald-700">Payout: ₹${l.commission || 0} ${l.payoutPaid ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">PAID</span>' : ''}</div>
+              <button onclick="sendDocsWhatsApp('${l.custName.replace(/'/g, "")}', '${l.custPhone}', '${(l.custEmail || '').replace(/'/g, "")}', '${l.category}', '${(l.detailSummary || '').replace(/'/g, "")}')" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp Backup</button>
+            </div>
+          </div>`;
+      }).join('');
     };
 
     setLanguage(currentLang);
