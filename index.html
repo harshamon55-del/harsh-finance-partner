@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Harsh Investment & Finance Foundation — Authorized Partner Portal</title>
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f1f5f9; }
+    .tab-active { background-color: #0f172a; color: #ffffff; }
+    .tab-inactive { background-color: #e2e8f0; color: #475569; }
+    .badge-Pending { background: #fef3c7; color: #92400e; }
+    .badge-Hold { background: #ffedd5; color: #9a3412; }
+    .badge-Approved { background: #dbeafe; color: #1e40af; }
+    .badge-Issued { background: #dcfce7; color: #166534; }
+    .badge-Rejected { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between">
+
+  <div>
+    <!-- Corporate Top Header -->
+    <header class="bg-slate-950 text-white px-4 py-3.5 shadow-lg sticky top-0 z-30 border-b border-slate-800">
+      <div class="max-w-md mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-xs flex items-center justify-center shadow-inner tracking-tighter">
+            HIFF
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-extrabold tracking-tight leading-tight">Harsh Investment & Finance</h1>
+              <i class="fa-solid fa-circle-check text-amber-400 text-[11px]" title="Verified Enterprise"></i>
+            </div>
+            <p class="text-[10px] text-slate-300 font-medium tracking-wide">FOUNDATION • UDYAM REGISTERED • MUZAFFARPUR</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminSettingsBtn" onclick="openSettingsModal()" class="hidden bg-slate-800 hover:bg-slate-700 p-2 rounded-lg text-slate-300 text-xs" title="Admin Settings">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+          <button id="logoutBtn" onclick="logout()" class="hidden bg-red-600/90 hover:bg-red-600 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+            Lock
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 pt-4 pb-8">
+
+      <!-- Cloud Status Bar -->
+      <div id="dbStatusBar" class="mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          <span>Secure server se connect ho raha hai...</span>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">v3.0</span>
+      </div>
+
+      <!-- LOGIN SCREEN -->
+      <section id="loginSection" class="space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="mb-4 pb-3 border-b border-slate-100">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md mb-1.5">
+              Authorized DSA & Insurance Network
+            </span>
+            <h2 class="text-base font-extrabold text-slate-900">Partner & Operations Portal</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Loans, Motor/Health Insurance & Digital Financial Services</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-5">
+            <button id="tabPartner" onclick="switchLoginTab('partner')" class="tab-active py-2.5 rounded-xl text-xs font-bold transition">
+              <i class="fa-solid fa-user-tie mr-1"></i> Partner / Staff
+            </button>
+            <button id="tabAdmin" onclick="switchLoginTab('admin')" class="tab-inactive py-2.5 rounded-xl text-xs font-bold transition">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Admin Control
+            </button>
+          </div>
+
+          <!-- Partner Login Form -->
+          <form id="partnerLoginForm" onsubmit="loginPartner(event)" autocomplete="off" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Mobile Number</label>
+              <input type="tel" id="partnerPhoneInput" required pattern="[0-9]{10}" maxlength="10" autocomplete="off" placeholder="10-Digit Mobile No." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Security PIN</label>
+              <input type="password" id="partnerPinInput" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" autocomplete="new-password" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:border-slate-900" />
+            </div>
+            <button type="submit" id="partnerLoginBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm shadow">
+              Access Partner Workspace <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+            <p class="text-[11px] text-slate-500 text-center">
+              <i class="fa-solid fa-lock text-slate-400 mr-1"></i> Sirf Admin-verified Partners aur Field Staff ke liye
+            </p>
+          </form>
+
+          <!-- Admin Login Form -->
+          <form id="adminLoginForm" onsubmit="loginAdmin(event)" autocomplete="off" class="hidden space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Master Admin PIN</label>
+              <input type="password" id="adminPinInput" required maxlength="6" inputmode="numeric" autocomplete="new-password" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:border-slate-900" />
+            </div>
+            <button type="submit" id="adminLoginBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow">
+              Open Admin Console <i class="fa-solid fa-lock-open ml-1"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Corporate Trust Highlights -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Why Partners Trust HIFF</p>
+          <div class="grid grid-cols-1 gap-2.5 text-xs">
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-bolt"></i>
+              </div>
+              <div>
+                <p class="font-bold text-slate-800">Direct Document Upload & Fast Quote</p>
+                <p class="text-[11px] text-slate-500">RC, Aadhaar, PAN & Policy copy seedha portal par upload karein ya WhatsApp par bhejein.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+              </div>
+              <div>
+                <p class="font-bold text-slate-800">Transparent Live Commission Tracking</p>
+                <p class="text-[11px] text-slate-500">Har file ka real-time status, hold reason aur direct UPI payout record.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <p class="font-bold text-slate-800">Udyam (MSME) Registered Enterprise</p>
+                <p class="text-[11px] text-slate-500">Harsh Investment & Finance Foundation • Muzaffarpur, Bihar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARTNER DASHBOARD -->
+      <section id="partnerSection" class="hidden space-y-4">
+        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md border border-slate-800">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Authorized Partner ID</span>
+                <span id="displayPartnerCode" class="text-[10px] font-mono bg-slate-800 px-1.5 py-0.5 rounded text-slate-200"></span>
+              </div>
+              <h2 id="displayPartnerName" class="text-lg font-extrabold mt-0.5"></h2>
+              <p id="displayPartnerPhone" class="text-xs text-slate-300"></p>
+            </div>
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+              <i class="fa-solid fa-circle text-[7px] text-emerald-400"></i> ACTIVE
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-700/80 text-center">
+            <div>
+              <p class="text-[10px] text-slate-400">Submitted Leads</p>
+              <p id="pTotalLeads" class="text-base font-bold">0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400">Issued / Disbursed</p>
+              <p id="pIssuedLeads" class="text-base font-bold text-emerald-400">0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400">Earned Payout</p>
+              <p id="pTotalComm" class="text-base font-bold text-amber-400">₹0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-800">
+            <button type="button" onclick="openPayoutGuideModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold py-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-invoice-dollar text-amber-400"></i> Payout & Rules
+            </button>
+            <button type="button" onclick="contactSupportWhatsApp()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold py-2 rounded-xl flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-emerald-400"></i> Help Desk
+            </button>
+          </div>
+        </div>
+        <!-- Submit New Lead Form with Direct Document Upload -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-folder-plus text-emerald-600"></i> Nayi Customer File Login Karein
+          </h3>
+
+          <form id="leadForm" onsubmit="submitLead(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Product / Service Category</label>
+              <select id="leadCategory" onchange="toggleCategoryFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium">
+                <option value="Motor Insurance">Motor Insurance (Bike / Car / Commercial)</option>
+                <option value="Personal Loan (WeRize)">Personal Loan (Salaried / NBFC)</option>
+                <option value="Business Loan">Business Loan (MSME / Self-Employed)</option>
+                <option value="Health / Life Insurance">Health / Term Life Insurance</option>
+                <option value="Demat / Udyam / Digital Service">Demat / Udyam / Digital Service</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Full Name *</label>
+                <input type="text" id="custName" required placeholder="Customer Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Mobile *</label>
+                <input type="tel" id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit No." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Email ID *</label>
+              <input type="email" id="custEmail" required placeholder="customer@gmail.com (Policy copy ke liye)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+
+            <div id="insuranceFields" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bike / Vehicle Number & Policy Type (Optional)</label>
+                <input type="text" id="vehicleNo" placeholder="Optional — Jaise: BR06AB1234 (Comprehensive / TP)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white uppercase" />
+              </div>
+            </div>
+
+            <div id="loanFields" class="hidden space-y-2 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Employment Type</label>
+                  <select id="companyType" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                    <option value="Pvt Ltd Salaried">Pvt Ltd Salaried</option>
+                    <option value="Government / PSU">Government / PSU</option>
+                    <option value="Self-Employed / Shop">Self-Employed / Shop</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Income (₹)</label>
+                  <input type="number" id="monthlySalary" placeholder="Min 12000" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Required Loan Amount (₹)</label>
+                <input type="number" id="loanAmount" placeholder="50000 se 500000" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+              </div>
+            </div>
+
+            <!-- Direct KYC & Vehicle Documents Upload Grid -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1"></i> Upload Clear Documents (PBPartners Ready)</p>
+                <span class="text-[10px] text-slate-500">Auto-HD</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                  <label class="block font-bold text-slate-700 mb-1">1. RC Front</label>
+                  <input type="file" id="doc_rc_front" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-1 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white" />
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                  <label class="block font-bold text-slate-700 mb-1">2. RC Back</label>
+                  <input type="file" id="doc_rc_back" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-1 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white" />
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                  <label class="block font-bold text-slate-700 mb-1">3. Aadhaar Front</label>
+                  <input type="file" id="doc_aadhaar_front" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-1 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white" />
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                  <label class="block font-bold text-slate-700 mb-1">4. Aadhaar Back</label>
+                  <input type="file" id="doc_aadhaar_back" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-1 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white" />
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                  <label class="block font-bold text-slate-700 mb-1">5. PAN Card Front</label>
+                  <input type="file" id="doc_pan_front" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-1 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white" />
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                  <label class="block font-bold text-slate-700 mb-1">6. Passport Photo</label>
+                  <input type="file" id="doc_passport_photo" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-1 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white" />
+                </div>
+              </div>
+
+              <div class="bg-white p-2 rounded-lg border border-dashed border-slate-300 text-[11px]">
+                <label class="block font-bold text-slate-700 mb-1">7. Purani Policy Copy (Optional)</label>
+                <input type="file" id="doc_old_policy" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-amber-600 file:text-white" />
+              </div>
+              <p class="text-[10px] text-slate-500">Agar koi document PDF mein hai ya baad mein bhejna hai, toh submit ke baad WhatsApp button se bhi bhej sakte hain.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Partner Remark (Optional)</label>
+              <input type="text" id="leadNotes" placeholder="Koi special note likhein..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+
+            <button type="submit" id="submitLeadBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow">
+              <i class="fa-solid fa-paper-plane mr-1"></i> Submit File & Upload Docs
+            </button>
+          </form>
+        </div>
+
+        <!-- Partner Leads History -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">Submitted Files & Live Tracking</h3>
+          <div id="partnerLeadsList" class="space-y-2.5">
+            <p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border border-slate-200">Abhi tak koi file submit nahi ki gayi hai.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN DASHBOARD -->
+      <section id="adminSection" class="hidden space-y-4">
+        <div class="bg-slate-950 text-white rounded-2xl p-4 shadow border border-slate-800">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h2 class="text-base font-extrabold">Operations & Admin Console</h2>
+              <p class="text-[11px] text-amber-400">Harsh Investment & Finance Foundation</p>
+            </div>
+            <span class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-full">MASTER ADMIN</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center">
+            <div>
+              <p class="text-[10px] text-slate-400">Total Files</p>
+              <p id="aTotalLeads" class="text-base font-bold">0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400">Active Partners</p>
+              <p id="aTotalPartners" class="text-base font-bold text-amber-400">0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400">Total Payout</p>
+              <p id="aTotalPayout" class="text-base font-bold text-emerald-400">₹0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="adminTabLeads" onclick="switchAdminMainTab('leads')" class="tab-active py-2.5 rounded-xl text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-list-check mr-1"></i> Files & Docs
+          </button>
+          <button id="adminTabPartners" onclick="switchAdminMainTab('partners')" class="tab-inactive py-2.5 rounded-xl text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-users-gear mr-1"></i> Partners & PINs
+          </button>
+        </div>
+
+        <!-- SUB-VIEW 1: LEADS MANAGEMENT -->
+        <div id="adminLeadsView" class="space-y-3">
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            <button onclick="filterAdminLeads('ALL')" class="admin-filter bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">All</button>
+            <button onclick="filterAdminLeads('Pending')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Pending</button>
+            <button onclick="filterAdminLeads('Hold')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Hold</button>
+            <button onclick="filterAdminLeads('Approved')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Approved</button>
+            <button onclick="filterAdminLeads('Issued')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Issued</button>
+          </div>
+
+          <div id="adminLeadsList" class="space-y-3">
+            <p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border">Files load ho rahi hain...</p>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW 2: PARTNERS & PIN CREATION -->
+        <div id="adminPartnersView" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-amber-600"></i> Naya Partner / Field Staff Add Karein
+            </h3>
+            <form id="createPartnerForm" onsubmit="createPartnerAccount(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Partner / Center / Staff Name</label>
+                <input type="text" id="newPartnerName" required placeholder="Jaise: Rahul Digital Seva Kendra" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">10-Digit Mobile No.</label>
+                  <input type="tel" id="newPartnerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="98XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">4-Digit Security PIN</label>
+                  <input type="text" id="newPartnerPin" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" placeholder="Jaise: 4512" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tracking-widest" />
+                </div>
+              </div>
+              <button type="submit" id="savePartnerBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs shadow">
+                <i class="fa-solid fa-key mr-1"></i> Generate Partner ID & PIN
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-2">Authorized Partners Directory</h3>
+            <div id="adminPartnersList" class="space-y-2.5">
+              <p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border">Abhi tak koi partner add nahi kiya gaya hai.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <!-- Official Corporate Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-center py-4 px-4 border-t border-slate-800">
+    <div class="max-w-md mx-auto space-y-1">
+      <p class="text-[11px] font-bold text-slate-200">Harsh Investment & Finance Foundation</p>
+      <p class="text-[10px]">Udyam (MSME) Registered • Loan DSA, Insurance & Digital Financial Services</p>
+      <p class="text-[10px] text-slate-500">Muzaffarpur, Bihar • Authorized Partner Network</p>
+    </div>
+  </footer>
+
+  <!-- Document Viewer & PBPartners Download Modal -->
+  <div id="docViewerModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex justify-between items-center px-4 py-3 bg-slate-900 text-white">
+        <div>
+          <h3 id="docModalTitle" class="text-sm font-bold">Customer Documents</h3>
+          <p id="docModalSub" class="text-[10px] text-amber-400">PBPartners Upload Ready (High Clarity)</p>
+        </div>
+        <button onclick="closeDocViewer()" class="text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="docViewerBody" class="p-4 overflow-y-auto space-y-3 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- Partner Payout & Rules Modal -->
+  <div id="payoutGuideModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Partner Payout & Working Guidelines</h3>
+        <button onclick="closePayoutGuideModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <p class="font-bold text-slate-900"><i class="fa-solid fa-motorcycle text-amber-600 mr-1"></i> Motor / Health Insurance</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Clear RC Front/Back, Aadhaar, PAN & Photo upload karne par 15–30 minute mein policy issue. Purani policy optional hai.</p>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <p class="font-bold text-slate-900"><i class="fa-solid fa-hand-holding-dollar text-emerald-600 mr-1"></i> Personal & Business Loan</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">KYC upload ke baad Salary Slip / Bank Statement WhatsApp button se bhej dein. Disbursement par direct UPI payout.</p>
+        </div>
+      </div>
+      <button onclick="closePayoutGuideModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Samajh Gaya</button>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold">Enterprise Settings (Cloud Saved)</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Operations WhatsApp Number (91 ke saath)</label>
+        <input type="tel" id="settingWhatsapp" placeholder="917256091089" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Master Admin PIN</label>
+        <input type="text" id="settingPin" maxlength="6" placeholder="2504" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tracking-widest" />
+      </div>
+      <button id="saveSettingsBtn" onclick="saveAdminSettings()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Save to Cloud</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, setDoc, getDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCmisT_0l2pfrZDMQe5bm7NQNOx-3aUGA0",
+      authDomain: "harsh-finance-app.firebaseapp.com",
+      projectId: "harsh-finance-app",
+      storageBucket: "harsh-finance-app.firebasestorage.app",
+      messagingSenderId: "962281251901",
+      appId: "1:962281251901:web:eaf2bbfaa376789c5e7654",
+      measurementId: "G-B690G2F2H4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let activeSession = { role: null, partnerName: '', partnerPhone: '' };
+    let cloudAdminConfig = { pin: '2504', whatsapp: '917256091089' };
+    let allLeads = [];
+    let allPartners = [];
+    let currentFilter = 'ALL';
+
+    signInAnonymously(auth).catch(() => {
+      document.getElementById('dbStatusBar').className = 'mb-3 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs';
+      document.getElementById('dbStatusBar').innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Firebase Anonymous Auth check karein.';
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('dbStatusBar').className = 'mb-3 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between';
+        document.getElementById('dbStatusBar').innerHTML = '<div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> <span class="font-semibold">Encrypted Cloud Connected</span></div><span class="text-[10px] font-bold text-emerald-700">LIVE</span>';
+        listenToAdminConfig();
+        listenToLeads();
+        listenToPartners();
+      }
+    });
+
+    function listenToAdminConfig() {
+      onSnapshot(doc(db, "config", "admin"), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.pin) cloudAdminConfig.pin = String(data.pin);
+          if (data.whatsapp) cloudAdminConfig.whatsapp = String(data.whatsapp);
+        }
+      });
+    }
+
+    function listenToLeads() {
+      const q = query(collection(db, "leads"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allLeads = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (activeSession.role === 'partner') renderPartnerLeads();
+        if (activeSession.role === 'admin') renderAdminLeads();
+      });
+    }
+
+    function listenToPartners() {
+      onSnapshot(collection(db, "partners"), (snapshot) => {
+        allPartners = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (activeSession.role === 'admin') renderAdminPartners();
+      });
+    }
+
+    // High-clarity image compressor so PBPartners can read every number clearly while fitting inside Firestore
+    function compressImageToDataURL(fileInputId, maxDim = 1150, quality = 0.72) {
+      return new Promise((resolve) => {
+        const input = document.getElementById(fileInputId);
+        if (!input || !input.files || !input.files[0]) return resolve(null);
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.switchLoginTab = (tab) => {
+      if (tab === 'partner') {
+        document.getElementById('tabPartner').className = 'tab-active py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('tabAdmin').className = 'tab-inactive py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('partnerLoginForm').classList.remove('hidden');
+        document.getElementById('adminLoginForm').classList.add('hidden');
+      } else {
+        document.getElementById('tabAdmin').className = 'tab-active py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('tabPartner').className = 'tab-inactive py-2.5 rounded-xl text-xs font-bold transition';
+        document.getElementById('adminLoginForm').classList.remove('hidden');
+        document.getElementById('partnerLoginForm').classList.add('hidden');
+      }
+    };
+
+    window.loginPartner = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('partnerLoginBtn');
+      const phone = document.getElementById('partnerPhoneInput').value.trim();
+      const pin = document.getElementById('partnerPinInput').value.trim();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Verifying Partner...';
+      try {
+        const partnerSnap = await getDoc(doc(db, "partners", phone));
+        if (!partnerSnap.exists()) {
+          alert('Yeh mobile number registered nahi hai! Admin se apna Partner ID banwayein.');
+        } else {
+          const data = partnerSnap.data();
+          if (data.active === false) {
+            alert('Aapka Partner ID abhi inactive hai.');
+          } else if (data.pin === pin) {
+            activeSession = { role: 'partner', partnerName: data.name, partnerPhone: phone };
+            document.getElementById('partnerPinInput').value = '';
+            checkSession();
+          } else {
+            alert('Galat 4-Digit Security PIN!');
+          }
+        }
+      } catch (err) { alert('Login error: ' + err.message); }
+      finally { btn.disabled = false; btn.innerHTML = 'Access Partner Workspace <i class="fa-solid fa-arrow-right ml-1"></i>'; }
+    };
+
+    window.loginAdmin = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('adminLoginBtn');
+      const enteredPin = document.getElementById('adminPinInput').value.trim();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Verifying...';
+      try {
+        const cfgSnap = await getDoc(doc(db, "config", "admin"));
+        if (cfgSnap.exists() && cfgSnap.data().pin) {
+          cloudAdminConfig.pin = String(cfgSnap.data().pin);
+          if (cfgSnap.data().whatsapp) cloudAdminConfig.whatsapp = String(cfgSnap.data().whatsapp);
+        }
+        if (enteredPin === cloudAdminConfig.pin) {
+          activeSession = { role: 'admin', partnerName: '', partnerPhone: '' };
+          document.getElementById('adminPinInput').value = '';
+          checkSession();
+        } else { alert('Galat Master Admin PIN!'); }
+      } catch (err) { alert('Login error: ' + err.message); }
+      finally { btn.disabled = false; btn.innerHTML = 'Open Admin Console <i class="fa-solid fa-lock-open ml-1"></i>'; }
+    };
+
+    window.logout = () => {
+      activeSession = { role: null, partnerName: '', partnerPhone: '' };
+      document.getElementById('partnerPinInput').value = '';
+      document.getElementById('adminPinInput').value = '';
+      checkSession();
+    };
+
+    function checkSession() {
+      const role = activeSession.role;
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('partnerSection').classList.add('hidden');
+      document.getElementById('adminSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('adminSettingsBtn').classList.add('hidden');
+
+      if (role === 'partner') {
+        document.getElementById('partnerSection').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('displayPartnerName').innerText = activeSession.partnerName;
+        document.getElementById('displayPartnerPhone').innerText = '+91 ' + activeSession.partnerPhone;
+        document.getElementById('displayPartnerCode').innerText = 'HFF-' + activeSession.partnerPhone.slice(-4);
+        renderPartnerLeads();
+      } else if (role === 'admin') {
+        document.getElementById('adminSection').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('adminSettingsBtn').classList.remove('hidden');
+        renderAdminLeads();
+        renderAdminPartners();
+      } else {
+        document.getElementById('loginSection').classList.remove('hidden');
+      }
+    }
+
+    window.switchAdminMainTab = (view) => {
+      if (view === 'leads') {
+        document.getElementById('adminTabLeads').className = 'tab-active py-2.5 rounded-xl text-xs font-bold shadow-sm';
+        document.getElementById('adminTabPartners').className = 'tab-inactive py-2.5 rounded-xl text-xs font-bold shadow-sm';
+        document.getElementById('adminLeadsView').classList.remove('hidden');
+        document.getElementById('adminPartnersView').classList.add('hidden');
+      } else {
+        document.getElementById('adminTabPartners').className = 'tab-active py-2.5 rounded-xl text-xs font-bold shadow-sm';
+        document.getElementById('adminTabLeads').className = 'tab-inactive py-2.5 rounded-xl text-xs font-bold shadow-sm';
+        document.getElementById('adminPartnersView').classList.remove('hidden');
+        document.getElementById('adminLeadsView').classList.add('hidden');
+      }
+    };
+
+    window.createPartnerAccount = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('savePartnerBtn');
+      const name = document.getElementById('newPartnerName').value.trim();
+      const phone = document.getElementById('newPartnerPhone').value.trim();
+      const pin = document.getElementById('newPartnerPin').value.trim();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Generating...';
+      try {
+        await setDoc(doc(db, "partners", phone), { name, phone, pin, active: true, createdAt: serverTimestamp() });
+        document.getElementById('createPartnerForm').reset();
+        alert(`Partner "${name}" (ID: HFF-${phone.slice(-4)}) activate ho gaya! PIN: ${pin}`);
+      } catch (err) { alert('Error: ' + err.message); }
+      finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-key mr-1"></i> Generate Partner ID & PIN'; }
+    };
+
+    window.deletePartner = async (phone, name) => {
+      if (confirm(`Kya aap "${name}" (${phone}) ka Partner access revoke karna chahte hain?`)) {
+        await deleteDoc(doc(db, "partners", phone));
+      }
+    };
+
+    function renderAdminPartners() {
+      document.getElementById('aTotalPartners').innerText = allPartners.length;
+      const listEl = document.getElementById('adminPartnersList');
+      if (allPartners.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border">Abhi tak koi partner add nahi kiya gaya hai.</p>';
+        return;
+      }
+      listEl.innerHTML = allPartners.map(p => {
+        const pCode = 'HFF-' + p.phone.slice(-4);
+        const shareMsg = `*Harsh Investment & Finance Foundation*\n_(Udyam Registered Financial & Insurance Network)_\n\nNamaste *${p.name}* ji,\nAapka Authorized Partner Portal account activate ho gaya hai:\n\n*Partner Code:* ${pCode}\n*Portal Link:* ${window.location.origin + window.location.pathname}\n*Registered Mobile:* ${p.phone}\n*Security PIN:* ${p.pin}\n\nIs link ko Chrome mein khol kar "Add to Home screen" kar lein aur customer files login karna shuru karein.`;
+        return `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">${pCode}</span>
+                <h4 class="text-sm font-bold text-slate-900">${p.name}</h4>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Mobile: <b>${p.phone}</b> • PIN: <span class="bg-amber-100 text-amber-900 font-extrabold px-2 py-0.5 rounded">${p.pin}</span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="https://wa.me/91${p.phone}?text=${encodeURIComponent(shareMsg)}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-2 rounded-lg text-xs font-bold">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <button onclick="deletePartner('${p.phone}', '${p.name.replace(/'/g, "")}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-2 rounded-lg text-xs">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.toggleCategoryFields = () => {
+      const cat = document.getElementById('leadCategory').value;
+      if (cat.includes('Loan')) {
+        document.getElementById('loanFields').classList.remove('hidden');
+        document.getElementById('insuranceFields').classList.add('hidden');
+      } else {
+        document.getElementById('loanFields').classList.add('hidden');
+        document.getElementById('insuranceFields').classList.remove('hidden');
+      }
+    };
+
+    window.submitLead = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitLeadBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Compressing & Uploading Docs...';
+
+      try {
+        const category = document.getElementById('leadCategory').value;
+        const custName = document.getElementById('custName').value.trim();
+        const custPhone = document.getElementById('custPhone').value.trim();
+        const custEmail = document.getElementById('custEmail').value.trim();
+        const vehicleNo = document.getElementById('vehicleNo').value.trim();
+        const companyType = document.getElementById('companyType').value;
+        const monthlySalary = document.getElementById('monthlySalary').value;
+        const loanAmount = document.getElementById('loanAmount').value;
+        const notes = document.getElementById('leadNotes').value.trim();
+
+        const [rcFront, rcBack, aadhaarFront, aadhaarBack, panFront, passportPhoto, oldPolicy] = await Promise.all([
+          compressImageToDataURL('doc_rc_front'),
+          compressImageToDataURL('doc_rc_back'),
+          compressImageToDataURL('doc_aadhaar_front'),
+          compressImageToDataURL('doc_aadhaar_back'),
+          compressImageToDataURL('doc_pan_front'),
+          compressImageToDataURL('doc_passport_photo', 700, 0.75),
+          compressImageToDataURL('doc_old_policy')
+        ]);
+
+        const docs = {};
+        if (rcFront) docs.rcFront = rcFront;
+        if (rcBack) docs.rcBack = rcBack;
+        if (aadhaarFront) docs.aadhaarFront = aadhaarFront;
+                if (aadhaarBack) docs.aadhaarBack = aadhaarBack;
+        if (panFront) docs.panFront = panFront;
+        if (passportPhoto) docs.passportPhoto = passportPhoto;
+        if (oldPolicy) docs.oldPolicy = oldPolicy;
+
+        const docCount = Object.keys(docs).length;
+        const detailSummary = category.includes('Loan')
+          ? `${companyType} | Income: ₹${monthlySalary || 'N/A'} | Loan: ₹${loanAmount || 'N/A'}`
+          : `${vehicleNo ? vehicleNo : 'Vehicle No. on RC'}`;
+
+        await addDoc(collection(db, "leads"), {
+          partnerName: activeSession.partnerName,
+          partnerPhone: activeSession.partnerPhone,
+          category,
+          custName,
+          custPhone,
+          custEmail,
+          detailSummary,
+          notes,
+          docs,
+          docCount,
+          status: 'Pending',
+          adminReason: docCount > 0 ? `${docCount} documents portal par receive ho gaye hain — Verification pending` : 'Documents portal ya WhatsApp par bhejein',
+          commission: 0,
+          payoutPaid: false,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('leadForm').reset();
+        toggleCategoryFields();
+        alert(`Customer file aur ${docCount} documents upload ho gaye! Agar extra PDF bhejni ho toh WhatsApp button bhi use kar sakte hain.`);
+      } catch (err) {
+        alert('Upload error (agar zyada badi files hain toh kam photos ek baar mein dalein): ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Submit File & Upload Docs';
+      }
+    };
+
+    window.sendDocsWhatsApp = (custName, custPhone, custEmail, category, detailSummary) => {
+      const adminWa = cloudAdminConfig.whatsapp || '917256091089';
+      const partnerName = activeSession.partnerName;
+      const pCode = 'HFF-' + activeSession.partnerPhone.slice(-4);
+      const msg = `*File Backup / Extra Docs — Harsh Investment & Finance Foundation*\n\n*Partner:* ${partnerName} (${pCode})\n*Product:* ${category}\n*Customer:* ${custName}\n*Mobile:* ${custPhone}\n*Email:* ${custEmail || 'N/A'}\n*Details:* ${detailSummary}\n\nMain is customer ke documents WhatsApp backup par bhej raha hoon:`;
+      window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.contactSupportWhatsApp = () => {
+      const adminWa = cloudAdminConfig.whatsapp || '917256091089';
+      const pCode = 'HFF-' + activeSession.partnerPhone.slice(-4);
+      const msg = `Namaste HIFF Operations Team,\nMain Partner *${activeSession.partnerName}* (${pCode}) bol raha hoon. Mujhe ek file/quote ke baare mein help chahiye:`;
+      window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    function renderPartnerLeads() {
+      const myPhone = activeSession.partnerPhone;
+      if (!myPhone) return;
+      const myLeads = allLeads.filter(l => l.partnerPhone === myPhone);
+
+      document.getElementById('pTotalLeads').innerText = myLeads.length;
+      document.getElementById('pIssuedLeads').innerText = myLeads.filter(l => l.status === 'Issued').length;
+      const totalComm = myLeads.reduce((sum, l) => sum + (Number(l.commission) || 0), 0);
+      document.getElementById('pTotalComm').innerText = '₹' + totalComm;
+
+      const listEl = document.getElementById('partnerLeadsList');
+      if (myLeads.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border border-slate-200">Abhi tak koi file submit nahi ki gayi hai.</p>';
+        return;
+      }
+
+      listEl.innerHTML = myLeads.map(l => {
+        const uploadedCount = l.docs ? Object.keys(l.docs).length : (l.docCount || 0);
+        const reasonBox = l.adminReason
+          ? `<div class="text-xs px-2.5 py-2 rounded-lg border ${l.status === 'Rejected' ? 'bg-red-50 border-red-200 text-red-800' : (l.status === 'Issued' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900')}">
+               <span class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>Operations Update:</span> ${l.adminReason}
+             </div>` : '';
+
+        return `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${l.category}</span>
+                <h4 class="text-sm font-bold text-slate-900">${l.custName} <span class="text-xs font-normal text-slate-500">(${l.custPhone})</span></h4>
+                ${l.custEmail ? `<p class="text-[11px] text-slate-500">${l.custEmail}</p>` : ''}
+              </div>
+              <span class="badge-${l.status} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${l.status}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg">
+              <span>${l.detailSummary}</span>
+              <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${uploadedCount} Docs</span>
+            </div>
+            ${reasonBox}
+            <div class="flex items-center justify-between pt-1">
+              <div class="text-xs font-bold text-emerald-700">
+                Payout: ₹${l.commission || 0} ${l.payoutPaid ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">PAID</span>' : ''}
+              </div>
+              <button onclick="sendDocsWhatsApp('${l.custName.replace(/'/g, "")}', '${l.custPhone}', '${(l.custEmail || '').replace(/'/g, "")}', '${l.category}', '${(l.detailSummary || '').replace(/'/g, "")}')" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp Backup
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.filterAdminLeads = (status) => {
+      currentFilter = status;
+      document.querySelectorAll('.admin-filter').forEach(b => {
+        b.className = b.innerText.toUpperCase() === status.toUpperCase()
+          ? 'admin-filter bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold'
+          : 'admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold';
+      });
+      renderAdminLeads();
+    };
+
+    window.setQuickReason = (id, text) => { document.getElementById(`reason-${id}`).value = text; };
+
+    window.openLeadDocsModal = (leadId) => {
+      const lead = allLeads.find(item => item.id === leadId);
+      if (!lead) return;
+      document.getElementById('docModalTitle').innerText = `${lead.custName} (${lead.custPhone})`;
+      document.getElementById('docModalSub').innerText = `Email: ${lead.custEmail || 'N/A'} • ${lead.detailSummary}`;
+
+      const labels = {
+        rcFront: 'RC_Front',
+        rcBack: 'RC_Back',
+        aadhaarFront: 'Aadhaar_Front',
+        aadhaarBack: 'Aadhaar_Back',
+        panFront: 'PAN_Front',
+        passportPhoto: 'Passport_Photo',
+        oldPolicy: 'Old_Policy_Copy'
+      };
+
+      const docs = lead.docs || {};
+      const keys = Object.keys(docs);
+      const body = document.getElementById('docViewerBody');
+
+      if (keys.length === 0) {
+        body.innerHTML = '<p class="text-xs text-slate-600 text-center py-8 bg-white rounded-xl border">Is customer ke koi web documents upload nahi hue hain (WhatsApp check karein).</p>';
+      } else {
+        const cleanCust = lead.custName.replace(/[^a-zA-Z0-9]/g, '_');
+        body.innerHTML = keys.map(k => {
+          const niceLabel = labels[k] || k;
+          const fileName = `${cleanCust}_${niceLabel}.jpg`;
+          return `
+            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">${niceLabel.replace(/_/g, ' ')}</span>
+                <a href="${docs[k]}" download="${fileName}" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+                  <i class="fa-solid fa-download"></i> Download
+                </a>
+              </div>
+              <img src="${docs[k]}" alt="${niceLabel}" class="w-full rounded-lg border border-slate-200 max-h-64 object-contain bg-slate-100" />
+            </div>`;
+        }).join('');
+      }
+      document.getElementById('docViewerModal').classList.remove('hidden');
+    };
+
+    window.closeDocViewer = () => { document.getElementById('docViewerModal').classList.add('hidden'); };
+
+    function renderAdminLeads() {
+      document.getElementById('aTotalLeads').innerText = allLeads.length;
+      const totalPayout = allLeads.reduce((sum, l) => sum + (Number(l.commission) || 0), 0);
+      document.getElementById('aTotalPayout').innerText = '₹' + totalPayout;
+
+      const filtered = currentFilter === 'ALL' ? allLeads : allLeads.filter(l => l.status === currentFilter);
+      const listEl = document.getElementById('adminLeadsList');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border">Is filter mein koi file nahi hai.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(l => {
+        const docCount = l.docs ? Object.keys(l.docs).length : (l.docCount || 0);
+        const waMsg = `*Harsh Investment & Finance Foundation*\nHi ${l.partnerName}, aapki customer file (${l.custName} - ${l.category}) ka status ab *${l.status}* hai.${l.adminReason ? '\n*Operations Remark:* ' + l.adminReason : ''}`;
+        return `
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${l.category}</span>
+                <h4 class="text-sm font-bold text-slate-900 mt-1">${l.custName} • <a href="tel:${l.custPhone}" class="text-blue-600 underline">${l.custPhone}</a></h4>
+                ${l.custEmail ? `<p class="text-[11px] text-slate-600"><i class="fa-solid fa-envelope text-slate-400 mr-1"></i>${l.custEmail}</p>` : ''}
+                <p class="text-[11px] text-slate-500">Partner: <b>${l.partnerName}</b> (${l.partnerPhone})</p>
+              </div>
+              <span class="badge-${l.status} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${l.status}</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-100">
+              <span class="text-xs text-slate-700">${l.detailSummary} ${l.notes ? '— ' + l.notes : ''}</span>
+              <button type="button" onclick="openLeadDocsModal('${l.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shrink-0 ml-2">
+                <i class="fa-solid fa-folder-open mr-1"></i> Docs (${docCount})
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500">File Status</label>
+                <select id="status-${l.id}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+                  <option value="Pending" ${l.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Hold" ${l.status === 'Hold' ? 'selected' : ''}>Hold (Docs/Query)</option>
+                  <option value="Approved" ${l.status === 'Approved' ? 'selected' : ''}>Approved</option>
+                  <option value="Issued" ${l.status === 'Issued' ? 'selected' : ''}>Issued / Disbursed</option>
+                  <option value="Rejected" ${l.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500">Partner Payout (₹)</label>
+                <input type="number" id="comm-${l.id}" value="${l.commission || 0}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-[10px] font-semibold text-slate-600">Operations Remark / Pending Reason (Partner ko dikhega)</label>
+              <input type="text" id="reason-${l.id}" value="${(l.adminReason || '').replace(/"/g, '&quot;')}" placeholder="Custom reason likhein ya neeche se chunein..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-amber-50/40" />
+              <div class="flex flex-wrap gap-1">
+                <button type="button" onclick="setQuickReason('${l.id}', 'Clear RC & Previous Policy photo bhejein')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">+ RC/Policy Photo</button>
+                <button type="button" onclick="setQuickReason('${l.id}', 'Aadhaar, PAN & 3-Month Salary Slip/Bank Statement bhejein')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">+ Loan Docs</button>
+                <button type="button" onclick="setQuickReason('${l.id}', 'PBPartners / Insurer portal par quote & verification under process hai')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">+ Under Process</button>
+                <button type="button" onclick="setQuickReason('${l.id}', 'Policy / Loan successfully issue ho gaya hai')" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">+ Completed</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <input type="checkbox" id="paid-${l.id}" ${l.payoutPaid ? 'checked' : ''} class="rounded" /> UPI Payout Settled
+              </label>
+              <div class="flex gap-2">
+                <a href="https://wa.me/91${l.partnerPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <button onclick="updateLeadAdmin('${l.id}')" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                  Save Update
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.updateLeadAdmin = async (id) => {
+      const status = document.getElementById(`status-${id}`).value;
+      const commission = Number(document.getElementById(`comm-${id}`).value) || 0;
+      const adminReason = document.getElementById(`reason-${id}`).value.trim();
+      const payoutPaid = document.getElementById(`paid-${id}`).checked;
+      try {
+        await updateDoc(doc(db, "leads", id), { status, commission, adminReason, payoutPaid });
+        alert('File status aur remark update ho gaya!');
+      } catch (err) { alert('Update error: ' + err.message); }
+    };
+
+    window.openPayoutGuideModal = () => { document.getElementById('payoutGuideModal').classList.remove('hidden'); };
+    window.closePayoutGuideModal = () => { document.getElementById('payoutGuideModal').classList.add('hidden'); };
+
+    window.openSettingsModal = () => {
+      document.getElementById('settingWhatsapp').value = cloudAdminConfig.whatsapp || '917256091089';
+      document.getElementById('settingPin').value = cloudAdminConfig.pin || '2504';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = () => { document.getElementById('settingsModal').classList.add('hidden'); };
+
+    window.saveAdminSettings = async () => {
+      const btn = document.getElementById('saveSettingsBtn');
+      const wa = document.getElementById('settingWhatsapp').value.trim();
+      const pin = document.getElementById('settingPin').value.trim();
+      if (!pin || pin.length < 4) { alert('Kam se kam 4-digit ka PIN dalein.'); return; }
+      btn.disabled = true;
+      btn.innerText = 'Saving to Cloud...';
+      try {
+        await setDoc(doc(db, "config", "admin"), { whatsapp: wa || '917256091089', pin, updatedAt: serverTimestamp() }, { merge: true });
+        cloudAdminConfig.whatsapp = wa || '917256091089';
+        cloudAdminConfig.pin = pin;
+        closeSettingsModal();
+        alert('Settings Cloud mein save ho gayi!');
+      } catch (err) { alert('Error: ' + err.message); }
+      finally { btn.disabled = false; btn.innerText = 'Save to Cloud'; }
+    };
+
+    checkSession();
+  </script>
+</body>
+</html>
