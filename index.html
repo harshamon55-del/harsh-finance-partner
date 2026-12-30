@@ -793,10 +793,14 @@
               if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
               else { w = Math.round((w * maxDim) / h); h = maxDim; }
             }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+                    const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+            
           };
           img.onerror = () => resolve(null);
           img.src = ev.target.result;
@@ -1238,6 +1242,8 @@
               <div class="flex gap-2">
                 <a href="https://wa.me/91${l.partnerPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp"></i></a>
                 <button onclick="updateLeadAdmin('${l.id}')" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Save Update</button>
+                                  <button type="button" onclick="deleteLeadAdmin('${l.id}', '${l.custName.replace(/'/g, "")}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Delete File"><i class="fa-solid fa-trash"></i></button>
+                                  
               </div>
             </div>
           </div>`;
@@ -1732,6 +1738,22 @@
         }
       });
     }, 1000);
+        window.deleteLeadAdmin = async (id, custName) => {
+      if (!confirm(`Kya aap "${custName}" ki is test/customer file ko permanently delete karna chahte hain?`)) return;
+      try {
+        await deleteDoc(doc(db, "leads", id));
+        alert(currentLang === 'en' ? 'Lead file deleted!' : 'File permanently delete ho gayi!');
+      } catch (err) { alert('Delete error: ' + err.message); }
+    };
+
+    window.deleteLeadPartner = async (id, custName) => {
+      if (!confirm(`Kya aap "${custName}" ki pending file ko delete karna chahte hain?`)) return;
+      try {
+        await deleteDoc(doc(db, "leads", id));
+        alert(currentLang === 'en' ? 'Pending file deleted!' : 'Pending file delete ho gayi!');
+      } catch (err) { alert('Delete error: ' + err.message); }
+    };
+
 
 
     setLanguage(currentLang);
