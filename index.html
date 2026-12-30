@@ -1569,7 +1569,10 @@
       if (!myPhone) return;
       const myLeads = allLeads.filter(l => l.partnerPhone === myPhone);
       triggerPartnerLiveAlerts(myLeads);
-
+            if (document.getElementById('pTotalLeads')) document.getElementById('pTotalLeads').innerText = myLeads.length;
+      if (document.getElementById('pIssuedLeads')) document.getElementById('pIssuedLeads').innerText = myLeads.filter(l => l.status === 'Issued').length;
+      if (document.getElementById('pTotalComm')) document.getElementById('pTotalComm').innerText = '₹' + myLeads.reduce((s, l) => s + (Number(l.commission) || 0), 0);
+      
       const totalEarned = myLeads.reduce((s, l) => s + (Number(l.commission) || 0), 0);
       const totalPaid = myLeads.filter(l => l.payoutPaid).reduce((s, l) => s + (Number(l.commission) || 0), 0);
       const totalPending = Math.max(0, totalEarned - totalPaid);
@@ -1719,7 +1722,11 @@
             ${policyDownloadBanner}
             <div class="flex items-center justify-between pt-1">
               <div class="text-xs font-bold text-emerald-700">Payout: ₹${l.commission || 0} ${l.payoutPaid ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">PAID</span>' : ''}</div>
-              <button onclick="sendDocsWhatsApp('${l.custName.replace(/'/g, "")}', '${l.custPhone}', '${(l.custEmail || '').replace(/'/g, "")}', '${l.category}', '${(l.detailSummary || '').replace(/'/g, "")}')" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp Backup</button>
+                            <div class="flex items-center gap-1.5">
+                ${l.status === 'Pending' ? `<button type="button" onclick="deleteLeadPartner('${l.id}', '${l.custName.replace(/'/g, "")}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg" title="Delete Pending File"><i class="fa-solid fa-trash"></i></button>` : ''}
+                <button onclick="sendDocsWhatsApp('${l.custName.replace(/'/g, "")}', '${l.custPhone}', '${(l.custEmail || '').replace(/'/g, "")}', '${l.category}', '${(l.detailSummary || '').replace(/'/g, "")}')" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp Backup</button>
+              </div>
+
             </div>
           </div>`;
       }).join('');
@@ -1753,14 +1760,7 @@
         alert(currentLang === 'en' ? 'Pending file deleted!' : 'Pending file delete ho gayi!');
       } catch (err) { alert('Delete error: ' + err.message); }
     };
-        window.deleteLeadAdmin = async (id, custName) => {
-      if (!confirm(`Kya aap "${custName}" ki is test/customer file ko permanently delete karna chahte hain?`)) return;
-      try {
-        await deleteDoc(doc(db, "leads", id));
-        alert(currentLang === 'en' ? 'Lead file deleted!' : 'File permanently delete ho gayi!');
-      } catch (err) { alert('Delete error: ' + err.message); }
-    };
-    
+
 
 
 
