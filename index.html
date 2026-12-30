@@ -1753,6 +1753,14 @@
         alert(currentLang === 'en' ? 'Pending file deleted!' : 'Pending file delete ho gayi!');
       } catch (err) { alert('Delete error: ' + err.message); }
     };
+        window.deleteLeadAdmin = async (id, custName) => {
+      if (!confirm(`Kya aap "${custName}" ki is test/customer file ko permanently delete karna chahte hain?`)) return;
+      try {
+        await deleteDoc(doc(db, "leads", id));
+        alert(currentLang === 'en' ? 'Lead file deleted!' : 'File permanently delete ho gayi!');
+      } catch (err) { alert('Delete error: ' + err.message); }
+    };
+    
 
 
 
