@@ -189,7 +189,17 @@
             </button>
           </div>
         </div>
-
+                  <!-- Partner Bank & UPI Payout Bar -->
+          <div class="mt-2.5 pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] text-slate-400">Commission Payout Account</p>
+              <p id="partnerBankSummary" class="text-[11px] font-bold text-amber-300 truncate">Not Added — Tap to Add Bank / UPI</p>
+            </div>
+            <button type="button" onclick="openPartnerBankModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">
+              <i class="fa-solid fa-building-columns mr-1"></i> Bank / UPI
+            </button>
+          </div>
+        
         <!-- Submit New Lead Form -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
           <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
@@ -458,6 +468,43 @@
       <button onclick="closePayoutGuideModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">OK / Samajh Gaya</button>
     </div>
   </div>
+    <!-- Partner Bank & UPI Payout Modal -->
+  <div id="partnerBankModal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Commission Payout Bank / UPI</h3>
+        <button onclick="closePartnerBankModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="savePartnerBankDetails(event)" class="space-y-2.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Account Holder Name *</label>
+          <input type="text" id="pBankHolder" required placeholder="As per Bank Passbook" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Bank Name *</label>
+            <input type="text" id="pBankName" required placeholder="e.g. SBI / HDFC" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">IFSC Code *</label>
+            <input type="text" id="pBankIfsc" required placeholder="SBIN0001234" class="w-full px-3 py-2 rounded-xl border border-slate-300 uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Bank Account Number *</label>
+          <input type="text" id="pBankAccNo" required inputmode="numeric" placeholder="Enter Account Number" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">UPI ID (PhonePe / GPay / Paytm)</label>
+          <input type="text" id="pBankUpi" placeholder="e.g. 9876543210@ybl" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <button type="submit" id="savePartnerBankBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs shadow">
+          Save Bank & UPI Details
+        </button>
+      </form>
+    </div>
+  </div>
+
 
   <!-- Admin Settings Modal (Includes Brand Logo Upload) -->
   <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
@@ -1167,6 +1214,80 @@
         alert(currentLang === 'en' ? 'Settings saved to Cloud!' : 'Settings Cloud mein save ho gayi!');
       } catch (err) { alert('Error: ' + err.message); }
       finally { btn.disabled = false; }
+    };
+
+        window.openPartnerBankModal = async () => {
+      try {
+        const snap = await getDoc(doc(db, "partners", activeSession.partnerPhone));
+        if (snap.exists() && snap.data().bank) {
+          const b = snap.data().bank;
+          document.getElementById('pBankHolder').value = b.holder || '';
+          document.getElementById('pBankName').value = b.bankName || '';
+          document.getElementById('pBankIfsc').value = b.ifsc || '';
+          document.getElementById('pBankAccNo').value = b.accNo || '';
+          document.getElementById('pBankUpi').value = b.upi || '';
+        }
+      } catch (e) {}
+      document.getElementById('partnerBankModal').classList.remove('hidden');
+    };
+
+    window.closePartnerBankModal = () => { document.getElementById('partnerBankModal').classList.add('hidden'); };
+
+    window.savePartnerBankDetails = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('savePartnerBankBtn');
+      btn.disabled = true;
+      try {
+        const bank = {
+          holder: document.getElementById('pBankHolder').value.trim(),
+          bankName: document.getElementById('pBankName').value.trim(),
+          ifsc: document.getElementById('pBankIfsc').value.trim().toUpperCase(),
+          accNo: document.getElementById('pBankAccNo').value.trim(),
+          upi: document.getElementById('pBankUpi').value.trim()
+        };
+        await setDoc(doc(db, "partners", activeSession.partnerPhone), { bank }, { merge: true });
+        document.getElementById('partnerBankSummary').innerText = `${bank.bankName} • A/C: ${bank.accNo}${bank.upi ? ' | UPI: ' + bank.upi : ''}`;
+        closePartnerBankModal();
+        alert(currentLang === 'en' ? 'Bank & UPI payout details saved!' : 'Bank aur UPI payout details save ho gayi!');
+      } catch (err) { alert('Error: ' + err.message); }
+      finally { btn.disabled = false; }
+    };
+
+    const origRenderPartnerLeads = renderPartnerLeads;
+    renderPartnerLeads = () => {
+      origRenderPartnerLeads();
+      const pObj = allPartners.find(x => x.phone === activeSession.partnerPhone);
+      if (pObj && pObj.bank) document.getElementById('partnerBankSummary').innerText = `${pObj.bank.bankName} • A/C: ${pObj.bank.accNo}${pObj.bank.upi ? ' | UPI: ' + pObj.bank.upi : ''}`;
+    };
+
+    const origRenderAdminPartners = renderAdminPartners;
+    renderAdminPartners = () => {
+      origRenderAdminPartners();
+      const listEl = document.getElementById('adminPartnersList');
+      if (allPartners.length > 0) {
+        listEl.innerHTML = allPartners.map(p => {
+          const pCode = 'HFF-' + p.phone.slice(-4);
+          const shareMsg = `*Harsh Investment & Finance Foundation*\n_(Udyam Registered Financial & Insurance Network)_\n\nNamaste *${p.name}* ji,\nYour Authorized Partner Portal account is active:\n\n*Partner Code:* ${pCode}\n*Portal Link:* ${window.location.origin + window.location.pathname}\n*Registered Mobile:* ${p.phone}\n*Security PIN:* ${p.pin}`;
+          const bankLine = p.bank
+            ? `<p class="text-[11px] text-emerald-700 font-semibold mt-1"><i class="fa-solid fa-building-columns mr-1"></i>${p.bank.bankName} • A/C: ${p.bank.accNo} • IFSC: ${p.bank.ifsc}${p.bank.upi ? ' • UPI: ' + p.bank.upi : ''}</p>`
+            : `<p class="text-[10px] text-red-500 mt-1">Bank / UPI not added yet</p>`;
+          return `
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">${pCode}</span>
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${p.name}</h4>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Mobile: <b>${p.phone}</b> • PIN: <span class="bg-amber-100 text-amber-900 font-extrabold px-2 py-0.5 rounded">${p.pin}</span></p>
+                ${bankLine}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="https://wa.me/91${p.phone}?text=${encodeURIComponent(shareMsg)}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-2 rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp"></i></a>
+                <button onclick="deletePartner('${p.phone}', '${p.name.replace(/'/g, "")}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-2 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>`;
+        }).join('');
+      }
     };
 
     setLanguage(currentLang);
