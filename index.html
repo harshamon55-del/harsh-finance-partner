@@ -333,8 +333,30 @@
             </button>
           </form>
         </div>
-
         <div>
+                  <!-- Partner Commission Ledger & Renewal Tracker -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800"><i class="fa-solid fa-wallet text-emerald-600 mr-1.5"></i>Commission Ledger</h3>
+            <span class="text-[10px] font-semibold text-slate-500">Live Payout Summary</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+              <p class="text-[9px] font-bold text-slate-500 uppercase">Total Earned</p>
+              <p id="pLedgerTotal" class="text-sm font-extrabold text-slate-900 mt-0.5">₹0</p>
+            </div>
+            <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200">
+              <p class="text-[9px] font-bold text-emerald-700 uppercase">Paid (Bank/UPI)</p>
+              <p id="pLedgerPaid" class="text-sm font-extrabold text-emerald-700 mt-0.5">₹0</p>
+            </div>
+            <div class="bg-amber-50 p-2 rounded-xl border border-amber-200">
+              <p class="text-[9px] font-bold text-amber-800 uppercase">Pending</p>
+              <p id="pLedgerPending" class="text-sm font-extrabold text-amber-800 mt-0.5">₹0</p>
+            </div>
+          </div>
+          <div id="partnerRenewalBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5"></div>
+        </div>
+
           <h3 data-i18n="submittedHistoryTitle" class="text-sm font-bold text-slate-800 mb-2">Submitted Files & Live Tracking</h3>
           <div id="partnerLeadsList" class="space-y-2.5"></div>
         </div>
@@ -382,6 +404,8 @@
             <button onclick="filterAdminLeads('Approved')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Approved</button>
             <button onclick="filterAdminLeads('Issued')" class="admin-filter bg-white text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-semibold">Issued</button>
           </div>
+                  <div id="adminRenewalTracker" class="hidden bg-amber-50 border border-amber-300 p-3 rounded-xl space-y-1.5"></div>
+          
           <div id="adminLeadsList" class="space-y-3"></div>
         </div>
 
@@ -1166,6 +1190,33 @@
                 <button type="button" onclick="setQuickReason('${l.id}', 'Policy / Loan successfully issue ho gaya hai')" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">+ Completed</button>
               </div>
             </div>
+                        ${l.category.includes('Insurance') ? `
+            <div class="bg-indigo-50/85 p-3 rounded-xl border border-indigo-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-indigo-950"><i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i>Insurance Quotes, KYC & 10-Min QR</span>
+                ${l.qrRequested ? '<span class="text-[10px] font-extrabold bg-red-600 text-white px-2 py-0.5 rounded-full animate-pulse">FRESH QR REQUESTED!</span>' : ''}
+              </div>
+              ${l.acceptedQuote ? `<div class="bg-emerald-100 border border-emerald-300 text-emerald-950 text-[11px] font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-circle-check text-emerald-700 mr-1"></i>Customer Agreed: ${l.acceptedQuote}</div>` : ''}
+              <div class="space-y-1">
+                <label class="block text-[9px] font-bold text-slate-700">Quote Options (Har line mein ek option: Plan • IDV • Add-ons • Premium)</label>
+                <textarea id="q-options-${l.id}" rows="3" placeholder="1. ICICI Lombard • IDV ₹48,000 • Zero Dep + RSA • ₹1,180&#10;2. HDFC ERGO • IDV ₹46,500 • Comprehensive • ₹1,008" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white font-medium">${(l.quoteOptionsText || '').replace(/</g, '&lt;')}</textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="bg-white p-1.5 rounded-lg border border-indigo-200">
+                  <label class="block text-[9px] font-bold text-indigo-900 mb-0.5">Quote Copy (Opt.)</label>
+                  <input type="file" id="q-file-${l.id}" accept="image/*,.pdf" class="w-full text-[9px] file:mr-1 file:py-0.5 file:px-1.5 file:rounded file:border-0 file:bg-indigo-600 file:text-white" />
+                </div>
+                <div class="bg-white p-1.5 rounded-lg border border-amber-300">
+                  <label class="block text-[9px] font-bold text-amber-900 mb-0.5">Upload 10-Min QR</label>
+                  <input type="file" id="qr-file-${l.id}" accept="image/*" class="w-full text-[9px] file:mr-1 file:py-0.5 file:px-1.5 file:rounded file:border-0 file:bg-amber-600 file:text-white" />
+                </div>
+              </div>
+              <button type="button" onclick="markInsuranceKycDone('${l.id}')" class="w-full ${l.kycDone ? 'bg-emerald-700 text-white' : 'bg-amber-500 hover:bg-amber-600 text-slate-950'} text-[11px] font-extrabold py-1.5 px-2.5 rounded-lg shadow-sm">
+                <i class="fa-solid ${l.kycDone ? 'fa-check-double' : 'fa-user-check'} mr-1"></i>${l.kycDone ? 'KYC Done ✓ (Notified)' : 'Mark KYC Done'}
+              </button>
+              ${l.paymentReceiptUrl ? `<div class="bg-white p-2 rounded-lg border border-emerald-300 flex items-center justify-between"><span class="text-[10px] font-bold text-emerald-800"><i class="fa-solid fa-receipt mr-1"></i>Receipt Paid ${l.paymentUtr ? '(UTR: ' + l.paymentUtr + ')' : ''}</span><a href="${l.paymentReceiptUrl}" download="${l.custName.replace(/[^a-zA-Z0-9]/g, '_')}_Payment_Receipt.jpg" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded">Download Receipt</a></div>` : ''}
+            </div>` : ''}
+
                         <div class="bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-200 space-y-1">
               <div class="flex items-center justify-between">
                 <label class="text-[10px] font-bold text-emerald-900">
@@ -1174,6 +1225,12 @@
                 ${l.issuedPolicyUrl ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Uploaded ✓</span>' : ''}
               </div>
               <input type="file" id="policy-file-${l.id}" accept="image/*,.pdf" class="w-full text-[10px] text-slate-700 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-emerald-700 file:text-white" />
+                            ${l.category.includes('Insurance') ? `
+              <div class="pt-1.5 mt-1 border-t border-emerald-200 flex items-center justify-between gap-2">
+                <label class="text-[10px] font-bold text-emerald-950"><i class="fa-solid fa-calendar-check mr-1"></i>Policy Expiry Date:</label>
+                <input type="date" id="policy-exp-${l.id}" value="${l.policyExpiryDate || ''}" class="px-2 py-1 rounded border border-emerald-300 text-[11px] bg-white font-bold text-slate-800" />
+              </div>` : ''}
+
             </div>
 
             <div class="flex items-center justify-between pt-1">
@@ -1299,6 +1356,7 @@
         }).join('');
       }
     };
+        // === HIFF MASTER UNIFIED WORKFLOW ===
     function fileToDataURLAny(fileInputId) {
       return new Promise((resolve) => {
         const input = document.getElementById(fileInputId);
@@ -1321,32 +1379,223 @@
       });
     }
 
+    window.markInsuranceKycDone = async (id) => {
+      try {
+        await updateDoc(doc(db, "leads", id), {
+          kycDone: true,
+          kycDoneAt: Date.now(),
+          adminReason: 'KYC complete ho gaya hai — Payment QR bas aane wala hai, customer ko ready rakhein.'
+        });
+        alert(currentLang === 'en' ? 'KYC Done marked & Partner notified!' : 'KYC Done update ho gaya! Partner ko notification bhej diya gaya hai.');
+      } catch (err) { alert('Error: ' + err.message); }
+    };
+
+    window.acceptCustomerQuote = async (id, optionText) => {
+      try {
+        await updateDoc(doc(db, "leads", id), {
+          acceptedQuote: optionText,
+          kycDone: false,
+          adminReason: `Customer ne plan select kiya: ${optionText} — HIFF Operations team KYC process kar rahi hai.`
+        });
+        alert(currentLang === 'en' ? 'Quote accepted! Operations team is starting KYC.' : 'Quote lock ho gaya! Operations team ab KYC process kar rahi hai.');
+      } catch (err) { alert('Error: ' + err.message); }
+    };
+
     window.updateLeadAdmin = async (id) => {
+      const lead = allLeads.find(x => x.id === id);
       const status = document.getElementById(`status-${id}`).value;
       const commission = Number(document.getElementById(`comm-${id}`).value) || 0;
-      const adminReason = document.getElementById(`reason-${id}`).value.trim();
+      let adminReason = document.getElementById(`reason-${id}`).value.trim();
       const payoutPaid = document.getElementById(`paid-${id}`).checked;
+
       try {
         const policyFile = await fileToDataURLAny(`policy-file-${id}`);
         if (policyFile === 'TOO_LARGE') return;
-        const payload = { status, commission, adminReason, payoutPaid };
+
+        const payload = { status, commission, payoutPaid };
         if (policyFile && policyFile.dataUrl) {
           payload.issuedPolicyUrl = policyFile.dataUrl;
           payload.issuedPolicyExt = policyFile.ext;
         }
+
+        if (lead && lead.category.includes('Insurance')) {
+          const quoteOptionsText = document.getElementById(`q-options-${id}`)?.value.trim() || '';
+          const qFile = await fileToDataURLAny(`q-file-${id}`);
+          if (qFile === 'TOO_LARGE') return;
+
+          if (quoteOptionsText) payload.quoteOptionsText = quoteOptionsText;
+          if (qFile && qFile.dataUrl) {
+            payload.quoteFileUrl = qFile.dataUrl;
+            payload.quoteFileExt = qFile.ext;
+          }
+
+          const qrDataUrl = await compressImageToDataURL(`qr-file-${id}`, 900, 0.85);
+          if (qrDataUrl && qrDataUrl !== 'PDF_FILE') {
+            payload.paymentQrUrl = qrDataUrl;
+            payload.qrExpiresAt = Date.now() + 10 * 60 * 1000;
+            payload.qrUploadedAt = Date.now();
+            payload.qrRequested = false;
+            if (!adminReason) adminReason = 'Payment QR aa gaya hai! 10 minute ke andar customer se payment karayein.';
+          }
+
+          const expEl = document.getElementById(`policy-exp-${id}`);
+          let expiryVal = expEl ? expEl.value : '';
+          if (expEl && !expiryVal && status === 'Issued') {
+            const nextYear = new Date();
+            nextYear.setFullYear(nextYear.getFullYear() + 1);
+            expiryVal = nextYear.toISOString().split('T')[0];
+            expEl.value = expiryVal;
+          }
+          if (expiryVal) payload.policyExpiryDate = expiryVal;
+        }
+
+        payload.adminReason = adminReason;
         await updateDoc(doc(db, "leads", id), payload);
-        alert(currentLang === 'en' ? 'Updated & Document saved!' : 'File update aur document upload ho gaya!');
+        alert(currentLang === 'en' ? 'Updated & Saved!' : 'Update save ho gaya aur Partner ko alert bhej diya gaya!');
       } catch (err) { alert('Update error: ' + err.message); }
     };
 
-    const prevRenderPartnerLeads = renderPartnerLeads;
+    window.requestPaymentQr = async (id, isFresh = false) => {
+      try {
+        await updateDoc(doc(db, "leads", id), {
+          qrRequested: true,
+          qrRequestedAt: serverTimestamp()
+        });
+        alert(isFresh
+          ? (currentLang === 'en' ? 'Fresh QR requested from HIFF Operations!' : 'Naye QR ki request HIFF Operations ko bhej di gayi hai!')
+          : (currentLang === 'en' ? 'Payment QR requested!' : 'Payment QR ki request bhej di gayi hai!'));
+      } catch (err) { alert('Error: ' + err.message); }
+    };
+
+    window.uploadCustomerReceipt = async (id) => {
+      const btn = document.getElementById(`rcpt-btn-${id}`);
+      const utr = document.getElementById(`rcpt-utr-${id}`)?.value.trim() || '';
+      const receiptUrl = await compressImageToDataURL(`rcpt-file-${id}`, 1100, 0.80);
+      if (!receiptUrl || receiptUrl === 'PDF_FILE') {
+        alert(currentLang === 'en' ? 'Please select payment receipt screenshot first.' : 'Pehle payment receipt ka screenshot chunein.');
+        return;
+      }
+      if (btn) btn.disabled = true;
+      try {
+        await updateDoc(doc(db, "leads", id), {
+          paymentReceiptUrl: receiptUrl,
+          paymentUtr: utr,
+          qrRequested: false
+        });
+        alert(currentLang === 'en' ? 'Payment receipt uploaded!' : 'Payment receipt upload ho gayi! Policy issue hote hi download milegi.');
+      } catch (err) { alert('Upload error: ' + err.message); }
+      finally { if (btn) btn.disabled = false; }
+    };
+
+    function getRenewalItems(leadsList) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return leadsList
+        .filter(l => l.category && l.category.includes('Insurance') && l.policyExpiryDate)
+        .map(l => {
+          const exp = new Date(l.policyExpiryDate + 'T00:00:00');
+          const daysLeft = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+          return { ...l, daysLeft };
+        })
+        .filter(l => l.daysLeft <= 30)
+        .sort((a, b) => a.daysLeft - b.daysLeft);
+    }
+
+    const baseAdminRender = renderAdminLeads;
+    renderAdminLeads = () => {
+      baseAdminRender();
+      const trackerEl = document.getElementById('adminRenewalTracker');
+      if (!trackerEl) return;
+      const dueList = getRenewalItems(allLeads);
+      if (dueList.length === 0) {
+        trackerEl.classList.add('hidden');
+        trackerEl.innerHTML = '';
+        return;
+      }
+      trackerEl.classList.remove('hidden');
+      trackerEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-amber-950"><i class="fa-solid fa-bell text-amber-600 mr-1"></i>Policy Renewals Due (${dueList.length})</span>
+          <span class="text-[10px] font-bold text-amber-800">Next 30 Days / Expired</span>
+        </div>
+        <div class="space-y-1.5 max-h-40 overflow-y-auto">
+          ${dueList.map(r => {
+            const badge = r.daysLeft < 0
+              ? `<span class="bg-red-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">Expired ${Math.abs(r.daysLeft)}d ago</span>`
+              : (r.daysLeft === 0
+                ? `<span class="bg-red-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded animate-pulse">Expires Today!</span>`
+                : `<span class="bg-amber-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">In ${r.daysLeft} days</span>`);
+            return `
+              <div class="bg-white px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center justify-between gap-2 text-[11px]">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 truncate">${r.custName} (${r.custPhone})</p>
+                  <p class="text-[10px] text-slate-500 truncate">${r.detailSummary} • Partner: ${r.partnerName} • Exp: <b>${r.policyExpiryDate}</b></p>
+                </div>
+                ${badge}
+              </div>`;
+          }).join('')}
+        </div>`;
+    };
+
+    const notifiedEvents = new Set();
+    function triggerPartnerLiveAlerts(myLeads) {
+      if (activeSession.role !== 'partner') return;
+      myLeads.forEach(l => {
+        if (l.kycDone && l.kycDoneAt && !l.paymentQrUrl) {
+          const key = `kyc_${l.id}_${l.kycDoneAt}`;
+          if (!notifiedEvents.has(key)) {
+            notifiedEvents.add(key);
+            alert(`HIFF Operations Update (${l.custName}):\nKYC ho gaya hai! Payment QR bas aane wala hai, customer ko ready rakhein.`);
+          }
+        }
+        if (l.paymentQrUrl && l.qrUploadedAt && l.qrExpiresAt > Date.now() && !l.paymentReceiptUrl) {
+          const key = `qr_${l.id}_${l.qrUploadedAt}`;
+          if (!notifiedEvents.has(key)) {
+            notifiedEvents.add(key);
+            alert(`LIVE PAYMENT QR (${l.custName}):\nPayment QR aa gaya hai! 10 minute ke andar customer se payment karaiye.`);
+          }
+        }
+      });
+    }
+
     renderPartnerLeads = () => {
-      prevRenderPartnerLeads();
       const myPhone = activeSession.partnerPhone;
       if (!myPhone) return;
       const myLeads = allLeads.filter(l => l.partnerPhone === myPhone);
+      triggerPartnerLiveAlerts(myLeads);
+
+      const totalEarned = myLeads.reduce((s, l) => s + (Number(l.commission) || 0), 0);
+      const totalPaid = myLeads.filter(l => l.payoutPaid).reduce((s, l) => s + (Number(l.commission) || 0), 0);
+      const totalPending = Math.max(0, totalEarned - totalPaid);
+      if (document.getElementById('pLedgerTotal')) document.getElementById('pLedgerTotal').innerText = '₹' + totalEarned.toLocaleString('en-IN');
+      if (document.getElementById('pLedgerPaid')) document.getElementById('pLedgerPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
+      if (document.getElementById('pLedgerPending')) document.getElementById('pLedgerPending').innerText = '₹' + totalPending.toLocaleString('en-IN');
+
+      const rBox = document.getElementById('partnerRenewalBox');
+      if (rBox) {
+        const myRenewals = getRenewalItems(myLeads);
+        if (myRenewals.length === 0) {
+          rBox.classList.add('hidden');
+          rBox.innerHTML = '';
+        } else {
+          rBox.classList.remove('hidden');
+          rBox.innerHTML = `
+            <p class="text-[10px] font-extrabold text-amber-900 uppercase"><i class="fa-solid fa-rotate text-amber-600 mr-1"></i>Your Upcoming Policy Renewals (${myRenewals.length})</p>
+            ${myRenewals.map(r => `
+              <div class="bg-amber-50/90 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center justify-between text-[11px]">
+                <span class="font-bold text-slate-800 truncate">${r.custName} (${r.detailSummary}) • Exp: ${r.policyExpiryDate}</span>
+                <span class="text-[9px] font-extrabold ${r.daysLeft <= 0 ? 'bg-red-600' : 'bg-amber-600'} text-white px-1.5 py-0.5 rounded shrink-0">${r.daysLeft < 0 ? 'Expired' : (r.daysLeft === 0 ? 'Today' : r.daysLeft + 'd left')}</span>
+              </div>`).join('')}`;
+        }
+      }
+
       const listEl = document.getElementById('partnerLeadsList');
-      if (myLeads.length === 0) return;
+      if (!listEl) return;
+      if (myLeads.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6 bg-white rounded-xl border border-slate-200">${currentLang === 'en' ? 'No customer files submitted yet.' : 'Abhi tak koi customer file submit nahi hui hai.'}</p>`;
+        return;
+      }
+
       listEl.innerHTML = myLeads.map(l => {
         const uploadedCount = l.docs ? Object.keys(l.docs).length : (l.docCount || 0);
         const cleanCust = l.custName.replace(/[^a-zA-Z0-9]/g, '_');
@@ -1356,11 +1605,96 @@
         const docBtnLabel = isLoan ? 'Download Sanction Letter' : (isIns ? 'Download Policy Document' : 'Download Service Certificate');
         const fileSuffix = isLoan ? 'Sanction_Letter' : (isIns ? 'Policy_Document' : 'Service_Document');
 
-        const reasonBox = l.adminReason ? `<div class="text-xs px-2.5 py-2 rounded-lg border ${l.status === 'Rejected' ? 'bg-red-50 border-red-200 text-red-800' : (l.status === 'Issued' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900')}"><span class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>Operations Update:</span> ${l.adminReason}</div>` : '';
+        const reasonBox = l.adminReason ? `<div class="text-xs px-2.5 py-2 rounded-lg border ${l.status === 'Rejected' ? 'bg-red-50 border-red-200 text-red-800' : (l.status === 'Issued' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900')}"><span class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>HIFF Operations:</span> ${l.adminReason}</div>` : '';
+
+        let quoteAndQrHtml = '';
+        if (isIns && (l.quoteOptionsText || l.quoteFileUrl || l.acceptedQuote || l.kycDone || l.paymentQrUrl)) {
+          const now = Date.now();
+          const hasQr = !!l.paymentQrUrl;
+          const isQrLive = hasQr && l.qrExpiresAt && l.qrExpiresAt > now;
+          const isQrExpired = hasQr && l.qrExpiresAt && l.qrExpiresAt <= now;
+
+          const lines = (l.quoteOptionsText || '').split('\n').map(s => s.trim()).filter(Boolean);
+          const optionsHtml = lines.length > 0 ? `
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-bold text-indigo-900">Customer ko options dikhayein & jo agree ho use Select karein:</p>
+              ${lines.map(opt => {
+                const isSelected = l.acceptedQuote === opt;
+                const safeOpt = opt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                return `
+                  <div class="p-2 rounded-lg border ${isSelected ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-indigo-100'} flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-800">${opt}</span>
+                    ${isSelected
+                      ? '<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded shrink-0">Agreed ✓</span>'
+                      : (!l.acceptedQuote ? `<button type="button" onclick="acceptCustomerQuote('${l.id}', '${safeOpt}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold px-2.5 py-1 rounded shrink-0">Select</button>` : '')}
+                  </div>`;
+              }).join('')}
+            </div>` : '';
+
+          let stageBanner = '';
+          if (l.paymentReceiptUrl) {
+            stageBanner = `<div class="bg-emerald-100 text-emerald-950 text-[11px] font-bold px-2.5 py-2 rounded-lg flex items-center justify-between"><span><i class="fa-solid fa-circle-check text-emerald-700 mr-1"></i>Payment Receipt Uploaded ${l.paymentUtr ? '(UTR: ' + l.paymentUtr + ')' : ''}</span><span>Verified</span></div>`;
+          } else if (isQrLive) {
+            stageBanner = `
+              <div class="bg-white p-3 rounded-xl border-2 border-amber-500 text-center space-y-2 shadow-sm">
+                <div class="bg-emerald-600 text-white text-[11px] font-extrabold py-1 px-2 rounded-lg animate-pulse">
+                  QR Aa Gaya Hai! Turant Payment Karaiye
+                </div>
+                <div class="flex items-center justify-between bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                  <span class="text-[10px] font-extrabold text-amber-900 uppercase">Valid Time Left</span>
+                  <span class="qr-countdown font-mono text-xs font-extrabold text-red-600" data-expires="${l.qrExpiresAt}">10:00</span>
+                </div>
+                <img src="${l.paymentQrUrl}" alt="HIFF Payment QR" class="w-48 h-48 mx-auto object-contain rounded-lg border border-slate-200 p-1 bg-white" />
+                <p class="text-[10px] text-slate-600 font-semibold">Customer se scan karwa kar abhi payment complete karwayein</p>
+              </div>`;
+          } else if (isQrExpired) {
+            stageBanner = `
+              <div class="bg-red-50 p-2.5 rounded-xl border border-red-200 text-center space-y-1.5">
+                <p class="text-[11px] font-extrabold text-red-700"><i class="fa-solid fa-clock-rotate-left mr-1"></i>QR Expired (10 Min Over) — Purane QR par pay na karein</p>
+                <button type="button" onclick="requestPaymentQr('${l.id}', true)" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 rounded-lg shadow-sm">
+                  <i class="fa-solid fa-rotate-right mr-1"></i> ${l.qrRequested ? 'Fresh QR Requested (Waiting...)' : 'Request Fresh QR'}
+                </button>
+              </div>`;
+          } else if (l.kycDone) {
+            stageBanner = `
+              <div class="bg-emerald-50 border border-emerald-300 p-2.5 rounded-xl text-center space-y-1">
+                <p class="text-xs font-extrabold text-emerald-800"><i class="fa-solid fa-user-check mr-1"></i>KYC Ho Gaya Hai — Payment QR Bas Aane Wala Hai!</p>
+                <p class="text-[10px] text-emerald-700">Customer ko UPI app ke saath ready rakhein, QR kuch hi seconds mein dikhega.</p>
+              </div>`;
+          } else if (l.acceptedQuote) {
+            stageBanner = `
+              <div class="bg-amber-50 border border-amber-300 p-2.5 rounded-xl text-center">
+                <p class="text-[11px] font-bold text-amber-900"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Plan Locked — HIFF Operations KYC kar rahi hai, uske baad QR aayega.</p>
+              </div>`;
+          }
+
+          const receiptUploadBox = (!l.paymentReceiptUrl && (hasQr || l.qrRequested)) ? `
+            <div class="bg-white p-2.5 rounded-lg border border-dashed border-emerald-400 space-y-1.5">
+              <p class="text-[10px] font-extrabold text-emerald-900"><i class="fa-solid fa-receipt mr-1"></i>Payment Hote Hi Customer Receipt Upload Karein</p>
+              <input type="text" id="rcpt-utr-${l.id}" placeholder="UPI Ref / UTR No. (Optional)" class="w-full px-2 py-1 rounded border border-slate-300 text-[11px]" />
+              <div class="flex items-center gap-1.5">
+                <input type="file" id="rcpt-file-${l.id}" accept="image/*" class="w-full text-[10px] file:mr-1.5 file:py-1 file:px-2 file:rounded file:border-0 file:bg-slate-800 file:text-white" />
+                <button type="button" id="rcpt-btn-${l.id}" onclick="uploadCustomerReceipt('${l.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0">Upload</button>
+              </div>
+            </div>` : '';
+
+          quoteAndQrHtml = `
+            <div class="bg-indigo-50/75 p-3 rounded-xl border border-indigo-200 space-y-2">
+              <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900"><i class="fa-solid fa-file-invoice-dollar mr-1"></i>Insurance Quotes & Payment</span>
+                ${l.quoteFileUrl ? `<a href="${l.quoteFileUrl}" download="${cleanCust}_Quote.${l.quoteFileExt || 'jpg'}" class="text-[10px] font-bold text-indigo-700 underline">Download Quote</a>` : ''}
+              </div>
+              ${optionsHtml}
+              ${stageBanner}
+              ${receiptUploadBox}
+            </div>`;
+        }
+
         const policyDownloadBanner = l.issuedPolicyUrl
           ? `<a href="${l.issuedPolicyUrl}" download="${cleanCust}_${fileSuffix}.${ext}" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-arrow-down"></i> ${docBtnLabel} (${ext.toUpperCase()})</a>`
           : '';
-        return `
+
+                return `
           <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
             <div class="flex justify-between items-start">
               <div>
@@ -1375,6 +1709,7 @@
               <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${uploadedCount} Docs</span>
             </div>
             ${reasonBox}
+            ${quoteAndQrHtml}
             ${policyDownloadBanner}
             <div class="flex items-center justify-between pt-1">
               <div class="text-xs font-bold text-emerald-700">Payout: ₹${l.commission || 0} ${l.payoutPaid ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">PAID</span>' : ''}</div>
@@ -1383,6 +1718,21 @@
           </div>`;
       }).join('');
     };
+
+    setInterval(() => {
+      document.querySelectorAll('.qr-countdown').forEach(el => {
+        const exp = Number(el.getAttribute('data-expires'));
+        const diff = Math.max(0, Math.floor((exp - Date.now()) / 1000));
+        if (diff <= 0) {
+          if (activeSession.role === 'partner') renderPartnerLeads();
+        } else {
+          const m = String(Math.floor(diff / 60)).padStart(2, '0');
+          const s = String(diff % 60).padStart(2, '0');
+          el.innerText = `${m}:${s}`;
+        }
+      });
+    }, 1000);
+
 
     setLanguage(currentLang);
     toggleCategoryFields();
