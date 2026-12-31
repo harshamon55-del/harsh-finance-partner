@@ -926,12 +926,16 @@
       btn.innerText = 'Sending...';
 
       try {
-        await emailjs.send("service_207ejh4", "template_o4crwob", {
-          to_name: name,
-          email: email,
-          to_email: email,
-          otp_code: generatedEmailOtp
-        });
+              await emailjs.send("service_207ejh4", "template_o4crwob", {
+        to_name: name,
+        email: email,
+        to_email: email,
+        email_subject: "HIFF Partner Portal - Email Verification OTP",
+        email_heading: "Your One-Time Password (OTP) for Harsh Investment & Finance Foundation (HIFF) Partner Onboarding is:",
+        otp_code: generatedEmailOtp,
+        email_footer: "Yeh OTP 10 minutes ke liye valid hai. Security ke liye ise kisi ke saath share na karein."
+      });
+        
         document.getElementById('emailOtpVerifyRow').classList.remove('hidden');
         statusEl.className = 'text-[11px] font-semibold text-blue-700';
         statusEl.innerText = `OTP ${email} par bhej diya gaya hai (Spam folder bhi check karein).`;
@@ -1725,16 +1729,21 @@
           status: 'Approved',
           approvedAt: serverTimestamp()
         });
-        if (partnerObj && partnerObj.email) {
+                if (partnerObj && partnerObj.email) {
+          const pCode = 'HFF-' + phone.slice(-4);
           try {
             await emailjs.send("service_207ejh4", "template_o4crwob", {
               to_name: name,
               email: partnerObj.email,
               to_email: partnerObj.email,
-              otp_code: `APPROVED (ID: HFF-${phone.slice(-4)}) - Aapka HIFF Partner Account activate ho gaya hai. Login Mobile: ${phone}`
+              email_subject: `HIFF Partner ID Activated - Welcome ${name} (${pCode})`,
+              email_heading: "Congratulations! Aapka KYC verify ho gaya hai aur Harsh Investment & Finance Foundation (HIFF) Partner Account activate kar diya gaya hai:",
+              otp_code: `Partner ID: ${pCode} | Login Mobile: ${phone} | Security PIN: ${partnerObj.pin}`,
+              email_footer: "Ab aap HIFF Partner Portal par apne Mobile Number aur 4-Digit Security PIN se login karke work start kar sakte hain."
             });
           } catch (mailErr) { console.log('Approval email skip:', mailErr); }
         }
+
         alert(`Partner "${name}" (ID: HFF-${phone.slice(-4)}) activate ho gaya hai${partnerObj && partnerObj.email ? ' aur Gmail par confirmation email bhi bhej diya gaya hai' : ''}!`);
       } catch (err) { alert('Error: ' + err.message); }
     };
