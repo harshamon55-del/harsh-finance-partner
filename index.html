@@ -1665,10 +1665,10 @@
       if (pObj && pObj.bank) document.getElementById('partnerBankSummary').innerText = `${pObj.bank.bankName} • A/C: ${pObj.bank.accNo}${pObj.bank.upi ? ' | UPI: ' + pObj.bank.upi : ''}`;
     };
 
-        window.viewPartnerKyc = (phone) => {
+            window.viewPartnerKyc = (phone) => {
       const p = allPartners.find(item => item.phone === phone);
       if (!p || !p.kycDocs) {
-        alert('Is partner ke KYC documents available nahi hain (Direct Admin created ID).');
+        alert('Is partner ke KYC documents available nahi hain.');
         return;
       }
       document.getElementById('docModalTitle').innerText = `KYC: ${p.name} (${p.phone})`;
@@ -1682,12 +1682,17 @@
       ];
       body.innerHTML = docsList.map(d => `
         <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
-          <p class="text-xs font-bold text-slate-800">${d.label}</p>
-          ${d.src ? `<img src="${d.src}" class="w-full rounded-lg border border-slate-200" />` : '<p class="text-xs text-red-500">Not uploaded</p>'}
+          <p class="text-xs font-bold text-slate-800">${d.label} <span class="text-[10px] text-slate-400">(${d.src ? Math.round(d.src.length / 1024) + ' KB' : '0 KB'})</span></p>
+          ${d.src && d.src.startsWith('data:image')
+            ? `<img src="${d.src}" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#f8fafc;" class="rounded-lg border border-slate-200" />`
+            : `<p class="text-xs text-red-600 font-semibold">Photo data empty (${String(d.src).slice(0, 30)})</p>`}
         </div>
       `).join('');
-      document.getElementById('docViewerModal').classList.remove('hidden');
+      const modal = document.getElementById('docViewerModal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
     };
+
 
     window.approvePartner = async (phone, name) => {
       if (!confirm(`"${name}" (${phone}) ka KYC verify karke Partner ID activate karein?`)) return;
