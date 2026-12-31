@@ -1033,58 +1033,64 @@
           btn.innerHTML = 'Submit Registration for Approval <i class="fa-solid fa-paper-plane ml-1"></i>';
           return;
         }
-
-                       const compressDirect = async (file, maxDim = 650, quality = 0.65) => {
-        if (!file) return '';
+      const compressDirect = async (file, label, maxDim = 600, quality = 0.6) => {
+        if (!file) return { data: '', err: label + ': file missing' };
+        if (file.type && file.type.startsWith('image/') && file.size <= 225000) {
+          const raw = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = (e) => res(e.target.result || '');
+            r.onerror = () => res('');
+            r.readAsDataURL(file);
+          });
+          if (raw.length > 5000) return { data: raw, err: '' };
+        }
         try {
-          let source = null;
-          let width = 0, height = 0;
-          if (window.createImageBitmap) {
-            source = await createImageBitmap(file);
-            width = source.width;
-            height = source.height;
-          } else {
-            const objUrl = URL.createObjectURL(file);
-            source = await new Promise((res, rej) => {
-              const im = new Image();
-              im.onload = () => res(im);
-              im.onerror = rej;
-              im.src = objUrl;
-            });
-            width = source.naturalWidth || source.width;
-            height = source.naturalHeight || source.height;
-            URL.revokeObjectURL(objUrl);
-          }
-          if (width > maxDim || height > maxDim) {
-            if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
-            else { width = Math.round((width * maxDim) / height); height = maxDim; }
+          const objUrl = URL.createObjectURL(file);
+          const img = await new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = () => rej(new Error('Image load failed (' + (file.type || 'unknown') + ')'));
+            im.src = objUrl;
+          });
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
           }
           const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(source, 0, 0, width, height);
-          if (source.close) source.close();
-          return canvas.toDataURL('image/jpeg', quality);
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(objUrl);
+          const out = canvas.toDataURL('image/jpeg', quality);
+          return { data: out, err: out.length < 8000 ? `${label} canvas black (${Math.round(file.size/1024)}KB, ${file.type})` : '' };
         } catch (err) {
-          console.error('Image compress error:', err);
-          return '';
+          return { data: '', err: `${label}: ${err.message}` };
         }
       };
 
-      const aadhaarFrontImg = await compressDirect(fAadhaarF, 650, 0.65);
-      const aadhaarBackImg  = await compressDirect(fAadhaarB, 650, 0.65);
-      const panCardImg      = await compressDirect(fPan, 650, 0.65);
-      const selfieImg       = await compressDirect(fSelfie, 550, 0.65);
+      const rAF = await compressDirect(fAadhaarF, 'Aadhaar Front', 600, 0.6);
+      const rAB = await compressDirect(fAadhaarB, 'Aadhaar Back', 600, 0.6);
+      const rPn = await compressDirect(fPan, 'PAN Card', 600, 0.6);
+      const rSf = await compressDirect(fSelfie, 'Selfie', 500, 0.6);
 
-      if (aadhaarFrontImg.length < 8000 || aadhaarBackImg.length < 8000 || panCardImg.length < 8000 || selfieImg.length < 8000) {
-        alert('Photo blank/black aa rahi hai! Kripya valid JPG/PNG image chunein.');
+      const errs = [rAF.err, rAB.err, rPn.err, rSf.err].filter(Boolean);
+      if (errs.length > 0) {
+        alert('Photo error:\n' + errs.join('\n') + '\n\nKripya Gallery se seedhi JPG/PNG photo chunein.');
         btn.disabled = false;
         btn.innerHTML = 'Submit Registration for Approval <i class="fa-solid fa-paper-plane ml-1"></i>';
         return;
       }
+
+      const aadhaarFrontImg = rAF.data;
+      const aadhaarBackImg  = rAB.data;
+      const panCardImg      = rPn.data;
+      const selfieImg       = rSf.data;
+
 
 
         
