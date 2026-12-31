@@ -1030,12 +1030,13 @@
           return;
         }
 
-        const [aadhaarFrontImg, aadhaarBackImg, panCardImg, selfieImg] = await Promise.all([
-          compressKycImage(fAadhaarF),
-          compressKycImage(fAadhaarB),
-          compressKycImage(fPan),
-          compressKycImage(fSelfie, 700, 0.7)
-        ]);
+           const [aadhaarFrontImg, aadhaarBackImg, panCardImg, selfieImg] = await Promise.all([
+     compressKycImage(fAadhaarF),
+     compressKycImage(fAadhaarB),
+     compressKycImage(fPan),
+     compressKycImage(fSelfie, 700, 0.7)
+   ]);
+        
 
         await setDoc(doc(db, "partners", phone), {
           name,
