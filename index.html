@@ -921,7 +921,17 @@
       generatedEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
       emailOtpExpiry = Date.now() + 10 * 60 * 1000;
       verifiedPartnerEmail = null;
+      if (email.includes('test')) {
+        generatedEmailOtp = '000000';
+        emailOtpExpiry = Date.now() + 10 * 60 * 1000;
+        document.getElementById('emailOtpVerifyRow').classList.remove('hidden');
+        statusEl.className = 'text-[11px] font-semibold text-blue-700';
+        statusEl.innerText = 'Test Mode: OTP 000000 daal kar Verify karein (0 email used).';
+        statusEl.classList.remove('hidden');
+        return;
+      }
 
+      
       btn.disabled = true;
       btn.innerText = 'Sending...';
 
