@@ -1665,33 +1665,55 @@
       if (pObj && pObj.bank) document.getElementById('partnerBankSummary').innerText = `${pObj.bank.bankName} • A/C: ${pObj.bank.accNo}${pObj.bank.upi ? ' | UPI: ' + pObj.bank.upi : ''}`;
     };
 
-            window.viewPartnerKyc = (phone) => {
+                window.closeKycPopup = () => {
+      const box = document.getElementById('customKycPopup');
+      if (box) box.remove();
+    };
+
+    window.viewPartnerKyc = (phone) => {
       const p = allPartners.find(item => item.phone === phone);
-      if (!p || !p.kycDocs) {
-        alert('Is partner ke KYC documents available nahi hain.');
+      if (!p) {
+        alert('Partner record nahi mila.');
         return;
       }
-      document.getElementById('docModalTitle').innerText = `KYC: ${p.name} (${p.phone})`;
-      document.getElementById('docModalSub').innerText = `City: ${p.city || '-'} • Email: ${p.email || '-'}`;
-      const body = document.getElementById('docViewerBody');
+      window.closeKycPopup();
+      const kyc = p.kycDocs || {};
       const docsList = [
-        { label: '1. Live Photo / Selfie', src: p.kycDocs.selfie },
-        { label: '2. Aadhaar Front', src: p.kycDocs.aadhaarFront },
-        { label: '3. Aadhaar Back', src: p.kycDocs.aadhaarBack },
-        { label: '4. PAN Card', src: p.kycDocs.panCard }
+        { label: '1. Live Photo / Selfie', src: kyc.selfie },
+        { label: '2. Aadhaar Front', src: kyc.aadhaarFront },
+        { label: '3. Aadhaar Back', src: kyc.aadhaarBack },
+        { label: '4. PAN Card', src: kyc.panCard }
       ];
-      body.innerHTML = docsList.map(d => `
-        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
-          <p class="text-xs font-bold text-slate-800">${d.label} <span class="text-[10px] text-slate-400">(${d.src ? Math.round(d.src.length / 1024) + ' KB' : '0 KB'})</span></p>
-          ${d.src && d.src.startsWith('data:image')
-            ? `<img src="${d.src}" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#f8fafc;" class="rounded-lg border border-slate-200" />`
-            : `<p class="text-xs text-red-600 font-semibold">Photo data empty (${String(d.src).slice(0, 30)})</p>`}
+
+      const overlay = document.createElement('div');
+      overlay.id = 'customKycPopup';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;';
+      overlay.innerHTML = `
+        <div style="background:#fff;border-radius:16px;width:100%;max-width:440px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+          <div style="background:#0f172a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:14px;font-weight:800;">KYC: ${p.name} (${p.phone})</div>
+              <div style="font-size:11px;color:#fbbf24;">City: ${p.city || '-'} • Email: ${p.email || '-'}</div>
+            </div>
+            <button type="button" onclick="closeKycPopup()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:800;cursor:pointer;">✕ Close</button>
+          </div>
+          <div style="padding:12px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:12px;">
+            ${docsList.map(d => `
+              <div style="background:#fff;padding:10px;border-radius:12px;border:1px solid #e2e8f0;">
+                <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px;">
+                  ${d.label} <span style="font-size:10px;color:#64748b;">(${d.src ? Math.round(d.src.length / 1024) + ' KB' : '0 KB'})</span>
+                </div>
+                ${d.src && d.src.startsWith('data:image')
+                  ? `<img src="${d.src}" style="display:block;width:100%;max-height:280px;object-fit:contain;border-radius:8px;border:1px solid #cbd5e1;" />`
+                  : `<div style="font-size:11px;color:#dc2626;font-weight:600;padding:8px;background:#fef2f2;border-radius:8px;">Photo save nahi hui (0 KB) — Is entry ko delete karke dobara register karein.</div>`}
+              </div>
+            `).join('')}
+          </div>
         </div>
-      `).join('');
-      const modal = document.getElementById('docViewerModal');
-      modal.classList.remove('hidden');
-      modal.style.display = 'flex';
+      `;
+      document.body.appendChild(overlay);
     };
+
 
 
     window.approvePartner = async (phone, name) => {
